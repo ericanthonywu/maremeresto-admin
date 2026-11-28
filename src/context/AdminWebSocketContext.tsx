@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { adminApi, TOKEN_KEY } from '../api/client'
+import { reportClientLog } from '../utils/logger'
 import { useAuth } from './AuthContext'
 import { useNotifications } from './NotificationContext'
 import type { Order } from '../types'
@@ -138,7 +139,11 @@ export const AdminWebSocketProvider: React.FC<{ children: React.ReactNode }> = (
         window.clearTimeout(pongTimeoutRef.current)
         pongTimeoutRef.current = window.setTimeout(() => {
           if (wsRef.current === ws) {
-            console.warn('Admin websocket heartbeat timeout, closing socket')
+            reportClientLog({
+              level: 'warn',
+              category: 'ws_error',
+              message: 'Admin websocket heartbeat timeout, closing socket',
+            })
             ws.close()
           }
         }, PONG_TIMEOUT)
@@ -172,7 +177,13 @@ export const AdminWebSocketProvider: React.FC<{ children: React.ReactNode }> = (
     let ws: WebSocket
     try {
       ws = new WebSocket(url.toString())
-    } catch {
+    } catch (err) {
+      reportClientLog({
+        level: 'error',
+        category: 'ws_error',
+        message: err instanceof Error ? err.message : 'Failed to construct Admin WebSocket',
+        stack: err instanceof Error ? err.stack : undefined,
+      })
       scheduleReconnect()
       return
     }
@@ -253,7 +264,11 @@ export const AdminWebSocketProvider: React.FC<{ children: React.ReactNode }> = (
           break
         }
         case 'error':
-          console.warn('Admin websocket rejected a subscription', msg.payload)
+          reportClientLog({
+            level: 'warn',
+            category: 'ws_error',
+            message: typeof msg.payload === 'string' ? msg.payload : `Admin websocket rejected subscription: ${JSON.stringify(msg.payload ?? {})}`,
+          })
           break
       }
     }

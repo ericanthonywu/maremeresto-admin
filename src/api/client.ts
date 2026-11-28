@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { safeAssign } from '../utils/navigation'
+import { createTraceId, markErrorLogged, reportClientLog } from '../utils/logger'
 import type {
   Branch,
   BranchCredentials,
@@ -35,6 +36,10 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  config.headers['X-Client-App'] = 'admin'
+  if (!config.headers['X-Trace-Id']) {
+    config.headers['X-Trace-Id'] = createTraceId()
+  }
   return config
 })
 
@@ -49,6 +54,45 @@ api.interceptors.response.use(
       localStorage.removeItem(TOKEN_KEY)
       if (!window.location.pathname.startsWith('/login')) {
         safeAssign('/login?expired=1')
+      }
+      return Promise.reject(error)
+    }
+
+    if (!axios.isCancel(error)) {
+      const config = error.config
+      const status: number | undefined = error.response?.status
+      const isNetworkOrTimeout = !error.response || error.code === 'ECONNABORTED'
+      const method = (config?.method || 'GET').toUpperCase()
+      const endpoint = `${method} ${config?.url || ''}`.trim()
+      const traceId =
+        (error.response?.headers?.['x-trace-id'] as string | undefined) ||
+        (config?.headers?.['X-Trace-Id'] as string | undefined)
+      const apiError = error.response?.data?.error
+      const detail =
+        typeof apiError === 'string' && apiError.trim()
+          ? apiError
+          : error.message || 'API request failed'
+
+      if (status && status >= 500) {
+        reportClientLog({
+          level: 'error',
+          category: 'api_error',
+          message: `HTTP ${status}: ${detail}`,
+          endpoint,
+          http_status: status,
+          trace_id: traceId,
+        })
+        markErrorLogged(error)
+      } else if (status === 429 || isNetworkOrTimeout) {
+        reportClientLog({
+          level: 'warn',
+          category: 'api_network',
+          message: status ? `HTTP ${status}: ${detail}` : `${error.code || 'NETWORK_ERROR'}: ${detail}`,
+          endpoint,
+          http_status: status,
+          trace_id: traceId,
+        })
+        markErrorLogged(error)
       }
     }
     return Promise.reject(error)

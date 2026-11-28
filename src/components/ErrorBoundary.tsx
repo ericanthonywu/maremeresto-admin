@@ -1,4 +1,5 @@
 import React from 'react'
+import { reportClientLog } from '../utils/logger'
 
 const CHUNK_RELOAD_KEY = 'mareme_admin_chunk_reload_at'
 const RELOAD_COOLDOWN_MS = 15_000
@@ -42,7 +43,15 @@ export function tryReloadOnceForChunkError(): boolean {
 export function registerPreloadErrorHandler(): void {
   if (typeof window === 'undefined') return
   window.addEventListener('vite:preloadError', (event) => {
-    if (tryReloadOnceForChunkError()) {
+    const reloaded = tryReloadOnceForChunkError()
+    reportClientLog({
+      level: reloaded ? 'warn' : 'error',
+      category: 'chunk_error',
+      message: reloaded
+        ? 'vite:preloadError triggered clean page reload'
+        : 'vite:preloadError persisted after reload cooldown',
+    })
+    if (reloaded) {
       event.preventDefault()
     }
   })
@@ -63,10 +72,30 @@ export class ErrorBoundary extends React.Component<
     return { hasError: true, isChunkError: isChunkLoadError(error) }
   }
 
-  componentDidCatch(error: unknown) {
-    if (isChunkLoadError(error)) {
-      tryReloadOnceForChunkError()
+  componentDidCatch(error: unknown, info: React.ErrorInfo) {
+    const isChunk = isChunkLoadError(error)
+    const errMsg = error instanceof Error ? error.message : String(error)
+    const stack = [error instanceof Error ? error.stack : undefined, info?.componentStack]
+      .filter(Boolean)
+      .join('\n')
+
+    if (isChunk) {
+      const reloaded = tryReloadOnceForChunkError()
+      reportClientLog({
+        level: reloaded ? 'warn' : 'error',
+        category: 'chunk_error',
+        message: errMsg || 'Chunk load failed in ErrorBoundary',
+        stack,
+      })
+      return
     }
+
+    reportClientLog({
+      level: 'error',
+      category: 'react_boundary',
+      message: errMsg || 'React ErrorBoundary caught an error',
+      stack,
+    })
   }
 
   private handleReload = () => {
