@@ -64,6 +64,7 @@ export const OrdersPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([])
   const [total, setTotal] = useState(0)
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({})
+  const [biteshipEnabled, setBiteshipEnabled] = useState(false)
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') ?? 'all')
   const [timeFilter, setTimeFilter] = useState<TimeFilter>(
     (searchParams.get('time') as TimeFilter) || 'today'
@@ -142,6 +143,7 @@ export const OrdersPage: React.FC = () => {
       setOrders(sortOrdersByEffectiveTime(paidOnly))
       setTotal(res.total)
       setStatusCounts(res.statusCounts)
+      setBiteshipEnabled(res.biteshipEnabled)
       setUnreadCount(res.unread)
     } catch (err) {
       setError(errorMessage(err, 'Gagal memuat daftar pesanan.'))
@@ -471,6 +473,7 @@ ${destAddr}`
                   <OrderRow
                     key={order.id}
                     order={order}
+                    biteshipEnabled={biteshipEnabled}
                     isHighlighted={highlightId === order.id}
                     isExpanded={expandedId === order.id}
                     isBusy={busyIds.has(order.id)}

@@ -12,20 +12,20 @@ function formatWhatsAppNumber(raw: string): string {
 
 export const STATUS_LABELS: Record<OrderStatus, { label: string; bg: string; text: string }> = {
   pending: { label: 'Menunggu', bg: 'bg-amber-100', text: 'text-amber-800' },
-  accepted: { label: 'Belum Panggil Kurir', bg: 'bg-amber-100', text: 'text-amber-800' },
+  accepted: { label: 'Belum diantar', bg: 'bg-amber-100', text: 'text-amber-800' },
   // Legacy values can still render safely before migration 8 is applied.
-  preparing: { label: 'Belum Panggil Kurir', bg: 'bg-amber-100', text: 'text-amber-800' },
-  ready: { label: 'Belum Panggil Kurir', bg: 'bg-amber-100', text: 'text-amber-800' },
+  preparing: { label: 'Belum diantar', bg: 'bg-amber-100', text: 'text-amber-800' },
+  ready: { label: 'Belum diantar', bg: 'bg-amber-100', text: 'text-amber-800' },
   on_the_way: { label: 'Dalam Pengiriman', bg: 'bg-emerald-100', text: 'text-emerald-800' },
   picked_up: { label: 'Dalam Pengiriman', bg: 'bg-emerald-100', text: 'text-emerald-800' },
   delivered: { label: 'Terkirim', bg: 'bg-emerald-100', text: 'text-emerald-800' },
-  completed: { label: 'Selesai', bg: 'bg-emerald-100', text: 'text-emerald-800' },
+  completed: { label: 'Sedang diantar', bg: 'bg-emerald-100', text: 'text-emerald-800' },
   rejected: { label: 'Ditolak', bg: 'bg-red-100', text: 'text-red-800' },
   cancelled: { label: 'Dibatalkan', bg: 'bg-red-50', text: 'text-red-600' },
   refunded: { label: 'Direfund', bg: 'bg-purple-100', text: 'text-purple-800' },
 }
 
-export function statusBadgeFor(order: Order): { label: string; bg: string; text: string } {
+export function statusBadgeFor(order: Order, biteshipEnabled = false): { label: string; bg: string; text: string } {
   if (order.order_type === 'pickup') {
     switch (order.status) {
       case 'accepted':
@@ -40,6 +40,17 @@ export function statusBadgeFor(order: Order): { label: string; bg: string; text:
       default:
         break
     }
+  } else if (biteshipEnabled) {
+    if (order.biteship_status && order.status !== 'rejected' && order.status !== 'cancelled' && order.status !== 'refunded') {
+      const info = biteshipStatusInfo(order.biteship_status)
+      return { label: info.label, bg: info.color, text: '' }
+    }
+    if (order.status === 'accepted' || order.status === 'preparing' || order.status === 'ready') {
+      return { label: 'Belum Panggil Kurir', bg: 'bg-amber-100', text: 'text-amber-800' }
+    }
+    if (order.status === 'completed') {
+      return { label: 'Selesai', bg: 'bg-emerald-100', text: 'text-emerald-800' }
+    }
   } else if (order.biteship_status && order.status !== 'rejected' && order.status !== 'cancelled' && order.status !== 'refunded') {
     const info = biteshipStatusInfo(order.biteship_status)
     return { label: info.label, bg: info.color, text: '' }
@@ -47,10 +58,11 @@ export function statusBadgeFor(order: Order): { label: string; bg: string; text:
   return STATUS_LABELS[order.status] ?? STATUS_LABELS.pending
 }
 
-export function nextActionLabelFor(order: Order, next: OrderStatus): string {
+export function nextActionLabelFor(order: Order, next: OrderStatus, biteshipEnabled = false): string {
   if (next === 'accepted') return '→ Terima'
   if (next === 'completed') {
-    return order.order_type === 'pickup' ? '→ Sudah diambil' : '→ Selesai'
+    if (order.order_type === 'pickup') return '→ Sudah diambil'
+    return biteshipEnabled ? '→ Selesai' : '→ Sedang diantar'
   }
   return `→ ${STATUS_LABELS[next]?.label ?? next}`
 }
@@ -139,6 +151,7 @@ export function nextStatusFor(order: Order): OrderStatus | null {
 
 interface OrderRowProps {
   order: Order
+  biteshipEnabled?: boolean
   isHighlighted: boolean
   isExpanded: boolean
   isBusy: boolean
@@ -201,6 +214,7 @@ function canDispatchBiteship(order: Order): boolean {
 
 export const OrderRow: React.FC<OrderRowProps> = ({
   order,
+  biteshipEnabled = false,
   isHighlighted,
   isExpanded,
   isBusy,
@@ -211,9 +225,9 @@ export const OrderRow: React.FC<OrderRowProps> = ({
   onReject,
   onRefund,
 }) => {
-  const st = statusBadgeFor(order)
+  const st = statusBadgeFor(order, biteshipEnabled)
   const next = nextStatusFor(order)
-  const canDispatch = canDispatchBiteship(order)
+  const canDispatch = biteshipEnabled && canDispatchBiteship(order)
   const defaultCourier: 'gojek' | 'grab' = order.courier_company === 'grab' ? 'grab' : 'gojek'
   const isUnread = !order.acknowledged_at
   const scheduledShort = order.order_type === 'scheduled' ? formatScheduledShort(order.scheduled_at) : null
@@ -348,7 +362,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
 
         <td className="px-4 py-3">
           <div className="flex items-center justify-end gap-1.5">
-            {order.order_type !== 'pickup' ? (
+            {order.order_type !== 'pickup' && biteshipEnabled ? (
               canDispatch ? (
                 <button
                   onClick={() => onDispatchCourier(order, defaultCourier)}
@@ -373,10 +387,10 @@ export const OrderRow: React.FC<OrderRowProps> = ({
               <button
                 onClick={() => onAdvanceStatus(order)}
                 disabled={isBusy}
-                title="Tandai pesanan sudah diambil pelanggan"
+                title={order.order_type === 'pickup' ? 'Tandai pesanan sudah diambil pelanggan' : 'Tandai pesanan sedang diantar'}
                 className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-[10px] font-bold shadow-sm transition-all active:scale-95 whitespace-nowrap"
               >
-                {isBusy ? '...' : nextActionLabelFor(order, next)}
+                {isBusy ? '...' : nextActionLabelFor(order, next, biteshipEnabled)}
               </button>
             ) : null}
 
@@ -529,7 +543,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                     </div>
                   </div>
                 )}
-                {order.order_type !== 'pickup' && (
+                {order.order_type !== 'pickup' && (biteshipEnabled || order.courier_name || order.biteship_order_id || order.biteship_tracking_url || order.driver_name) && (
                   <div
                     className={`rounded-xl border p-3 space-y-2 ${
                       order.courier_type === 'cod'
@@ -543,7 +557,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                           order.courier_type === 'cod' ? 'text-amber-950' : 'text-emerald-950'
                         }`}
                       >
-                        Kurir: {order.courier_name || 'GoSend Instant'}
+                        Kurir: {order.courier_name || (biteshipEnabled ? 'GoSend Instant' : 'Pengiriman Manual')}
                       </span>
                       {order.biteship_status && (
                         <span

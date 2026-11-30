@@ -197,13 +197,14 @@ export const adminApi = {
     include_active?: boolean
     limit?: number
     offset?: number
-  }): Promise<{ orders: Order[]; total: number; unread: number; statusCounts: Record<string, number> }> => {
+  }): Promise<{ orders: Order[]; total: number; unread: number; statusCounts: Record<string, number>; biteshipEnabled: boolean }> => {
     const res = await api.get('/admin/orders', { params })
     return {
       orders: res.data.data ?? [],
       total: res.data.total ?? 0,
       unread: res.data.unread ?? 0,
       statusCounts: res.data.status_counts ?? {},
+      biteshipEnabled: Boolean(res.data.biteship_enabled),
     }
   },
 
