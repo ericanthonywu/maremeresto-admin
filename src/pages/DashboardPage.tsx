@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useAdminWebSocket } from '../context/AdminWebSocketContext'
-import { adminApi, errorMessage, formatRupiah, TrafficAnalytics } from '../api/client'
+import { adminApi, errorMessage, formatRupiah } from '../api/client'
+import type { TrafficAnalytics } from '../api/client'
 import { HourlySalesChart } from '../components/HourlySalesChart'
 import type { DashboardStats } from '../types'
 
@@ -41,7 +42,7 @@ export const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [scope, setScope] = useState<'branch' | 'network'>(isOwner ? 'network' : 'branch')
-  const canViewTraffic = isOwner || user?.role === 'admin'
+  const canViewTraffic = isOwner || user?.role === 'branch_admin'
 
   const loadStats = useCallback(async () => {
     setError(null)
