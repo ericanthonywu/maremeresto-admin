@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useAdminWebSocket } from '../context/AdminWebSocketContext'
-import { adminApi, errorMessage, formatRupiah } from '../api/client'
+import { adminApi, errorMessage, formatRupiah, TrafficAnalytics } from '../api/client'
 import { HourlySalesChart } from '../components/HourlySalesChart'
 import type { DashboardStats } from '../types'
 
@@ -37,9 +37,11 @@ export const DashboardPage: React.FC = () => {
   const { subscribeToOrders, subscribeToStatusUpdates } = useAdminWebSocket()
 
   const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [traffic, setTraffic] = useState<TrafficAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [scope, setScope] = useState<'branch' | 'network'>(isOwner ? 'network' : 'branch')
+  const canViewTraffic = isOwner || user?.role === 'admin'
 
   const loadStats = useCallback(async () => {
     setError(null)
@@ -54,12 +56,15 @@ export const DashboardPage: React.FC = () => {
               : null
 
       if (data) setStats(data)
+      if (canViewTraffic) {
+        adminApi.getTrafficAnalytics(30).then(setTraffic).catch(() => {})
+      }
     } catch (err) {
       setError(errorMessage(err, 'Gagal memuat statistik.'))
     } finally {
       setLoading(false)
     }
-  }, [isOwner, scope, activeBranchId])
+  }, [isOwner, scope, activeBranchId, canViewTraffic])
 
   useEffect(() => {
     setLoading(true)
@@ -244,6 +249,70 @@ export const DashboardPage: React.FC = () => {
         </div>
         <HourlySalesChart data={stats?.hourly ?? []} loading={loading} />
       </div>
+
+      {/* Traffic & QR Analytics */}
+      {canViewTraffic && traffic && (
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-stone-200 shadow-sm space-y-4">
+          <div>
+            <h3 className="font-serif font-bold text-base text-stone-900">Traffic &amp; Sumber QR ({traffic.days} Hari)</h3>
+            <p className="text-xs text-stone-500 mt-0.5">Pelacakan kunjungan web &amp; konversi dari QR Code</p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">Total Kunjungan</p>
+              <p className="text-xl font-extrabold text-stone-900 font-mono mt-1">{traffic.total_visits}</p>
+              <p className="text-[10px] text-stone-400 mt-0.5">{traffic.unique_visitors} pengunjung unik</p>
+            </div>
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">Scan QR</p>
+              <p className="text-xl font-extrabold text-amber-900 font-mono mt-1">{traffic.qr_visits}</p>
+              <p className="text-[10px] text-amber-600 mt-0.5">{traffic.qr_unique_visitors} pengunjung unik</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Order dari QR</p>
+              <p className="text-xl font-extrabold text-emerald-900 font-mono mt-1">{traffic.qr_orders}</p>
+              <p className="text-[10px] text-emerald-600 mt-0.5">
+                {traffic.qr_unique_visitors > 0
+                  ? `${((traffic.qr_orders / traffic.qr_unique_visitors) * 100).toFixed(1)}% konversi`
+                  : '0% konversi'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-sky-200 bg-sky-50/70 px-4 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700">Omzet dari QR</p>
+              <p className="text-xl font-extrabold text-sky-900 font-mono mt-1">{formatRupiah(traffic.qr_revenue)}</p>
+              <p className="text-[10px] text-sky-600 mt-0.5">Dari {traffic.total_orders} total order</p>
+            </div>
+          </div>
+          {traffic.sources.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead className="border-b border-stone-200">
+                  <tr>
+                    <th className="text-left py-2 font-bold text-stone-500 uppercase tracking-wider">Sumber</th>
+                    <th className="text-left py-2 font-bold text-stone-500 uppercase tracking-wider">Medium</th>
+                    <th className="text-right py-2 font-bold text-stone-500 uppercase tracking-wider">Kunjungan</th>
+                    <th className="text-right py-2 font-bold text-stone-500 uppercase tracking-wider">Unik</th>
+                    <th className="text-right py-2 font-bold text-stone-500 uppercase tracking-wider">Order</th>
+                    <th className="text-right py-2 font-bold text-stone-500 uppercase tracking-wider">Omzet</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {traffic.sources.map((s) => (
+                    <tr key={`${s.source}-${s.medium}`} className="hover:bg-stone-50/50">
+                      <td className="py-2 font-bold text-stone-900">{s.source}</td>
+                      <td className="py-2 text-stone-500">{s.medium}</td>
+                      <td className="py-2 text-right font-mono text-stone-700">{s.visits}</td>
+                      <td className="py-2 text-right font-mono text-stone-500">{s.unique_visitors}</td>
+                      <td className="py-2 text-right font-mono font-bold text-emerald-700">{s.orders}</td>
+                      <td className="py-2 text-right font-mono font-bold text-stone-900">{formatRupiah(s.revenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Owner-only per-outlet breakdown */}
       {isOwner && stats?.branches && stats.branches.length > 0 && (

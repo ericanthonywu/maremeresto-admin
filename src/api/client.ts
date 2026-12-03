@@ -401,4 +401,38 @@ export const adminApi = {
     )
     return res.data.data
   },
+
+  getTrafficAnalytics: async (days = 30): Promise<TrafficAnalytics> => {
+    const res = await api.get('/admin/analytics/traffic', { params: { days } })
+    return res.data.data
+  },
+}
+
+export interface TrafficSourceStat {
+  source: string
+  medium: string
+  visits: number
+  unique_visitors: number
+  orders: number
+  revenue: number
+}
+
+export interface TrafficDailyPoint {
+  date: string
+  visits: number
+  qr_visits: number
+  orders: number
+}
+
+export interface TrafficAnalytics {
+  days: number
+  total_visits: number
+  unique_visitors: number
+  qr_visits: number
+  qr_unique_visitors: number
+  qr_orders: number
+  qr_revenue: number
+  total_orders: number
+  sources: TrafficSourceStat[]
+  daily: TrafficDailyPoint[]
 }
