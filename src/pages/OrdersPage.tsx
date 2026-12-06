@@ -437,15 +437,6 @@ ${destAddr}`
             >
               <i className="fa-solid fa-ban text-[10px] opacity-75" aria-hidden="true"></i>
               <span>{CANCELLED_STATUS_FILTER.label}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
-                  statusFilter === CANCELLED_STATUS_FILTER.id
-                    ? 'bg-white/20 text-white'
-                    : 'bg-stone-200/80 text-stone-600'
-                }`}
-              >
-                {statusCounts[CANCELLED_STATUS_FILTER.id] ?? 0}
-              </span>
             </button>
           </div>
 

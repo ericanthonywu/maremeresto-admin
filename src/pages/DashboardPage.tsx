@@ -203,7 +203,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           {!loading && (
             <p className="text-[10px] text-stone-400 font-medium mt-2">
-              {stats?.completed_orders ?? 0} selesai · {stats?.cancelled_orders ?? 0} batal
+              {stats?.completed_orders ?? 0} selesai
             </p>
           )}
         </div>
