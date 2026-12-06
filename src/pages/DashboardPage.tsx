@@ -209,7 +209,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <Link
-          to="/orders?status=pending"
+          to="/orders?status=accepted"
           className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:border-brand-300 hover:shadow-md transition-all group"
         >
           <div className="flex items-center justify-between mb-3 gap-2">

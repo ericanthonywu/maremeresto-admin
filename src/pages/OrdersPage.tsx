@@ -8,14 +8,18 @@ import { RefundOrderModal } from '../components/RefundOrderModal'
 import { OrderRow, effectiveOrderTime, nextStatusFor } from '../components/OrderRow'
 import type { Order } from '../types'
 
-const STATUS_FILTERS: Array<{ id: string; label: string }> = [
+const MAIN_STATUS_FILTERS: Array<{ id: string; label: string }> = [
   { id: 'all', label: 'Semua' },
   { id: 'accepted', label: 'Belum Diproses' },
   { id: 'completed', label: 'Diproses / Selesai' },
   { id: 'rejected', label: 'Ditolak' },
-  { id: 'cancelled', label: 'Dibatalkan' },
   { id: 'refunded', label: 'Direfund' },
 ]
+
+const CANCELLED_STATUS_FILTER = { id: 'cancelled', label: 'Dibatalkan' }
+
+const ALL_STATUS_FILTERS = [...MAIN_STATUS_FILTERS, CANCELLED_STATUS_FILTER]
+const VALID_STATUS_FILTER_IDS = new Set(ALL_STATUS_FILTERS.map((s) => s.id))
 
 type TimeFilter = 'today' | 'tomorrow' | 'yesterday' | '7days' | '30days' | 'custom' | 'all'
 
@@ -65,7 +69,10 @@ export const OrdersPage: React.FC = () => {
   const [total, setTotal] = useState(0)
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({})
   const [biteshipEnabled, setBiteshipEnabled] = useState(false)
-  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') ?? 'all')
+  const initialStatus = searchParams.get('status')
+  const [statusFilter, setStatusFilter] = useState(
+    initialStatus && VALID_STATUS_FILTER_IDS.has(initialStatus) ? initialStatus : 'accepted'
+  )
   const [timeFilter, setTimeFilter] = useState<TimeFilter>(
     (searchParams.get('time') as TimeFilter) || 'today'
   )
@@ -139,8 +146,10 @@ export const OrdersPage: React.FC = () => {
         include_active: dateRange.include_active,
         limit: 50,
       })
-      const paidOnly = res.orders.filter((o) => o.status !== 'pending')
-      setOrders(sortOrdersByEffectiveTime(paidOnly))
+      const visibleOrders = res.orders.filter(
+        (o) => o.status !== 'pending' && (statusFilter === 'cancelled' || o.status !== 'cancelled')
+      )
+      setOrders(sortOrdersByEffectiveTime(visibleOrders))
       setTotal(res.total)
       setStatusCounts(res.statusCounts)
       setBiteshipEnabled(res.biteshipEnabled)
@@ -163,14 +172,18 @@ export const OrdersPage: React.FC = () => {
       if (incomingOrder.status === 'pending') return
       const inBranchScope = !isOwner || !activeBranchId || incomingOrder.branch_id === activeBranchId
       const inStatusScope =
-        statusFilter === 'all' || incomingOrder.status === statusFilter
+        statusFilter === 'all'
+          ? incomingOrder.status !== 'cancelled'
+          : incomingOrder.status === statusFilter
       if (inBranchScope && inStatusScope && (timeFilter === 'today' || timeFilter === 'all' || timeFilter === '7days' || timeFilter === '30days')) {
         setOrders((prev) => {
           const exists = prev.some((o) => o.id === incomingOrder.id)
           const next = exists
             ? prev.map((o) => (o.id === incomingOrder.id ? incomingOrder : o))
             : [incomingOrder, ...prev]
-          return sortOrdersByEffectiveTime(next.filter((o) => o.status !== 'pending'))
+          return sortOrdersByEffectiveTime(
+            next.filter((o) => o.status !== 'pending' && (statusFilter === 'cancelled' || o.status !== 'cancelled'))
+          )
         })
       }
       void loadOrders()
@@ -272,7 +285,7 @@ ${destAddr}`
   const handleFilterChange = (id: string) => {
     setStatusFilter(id)
     const next = new URLSearchParams(searchParams)
-    if (id === 'all') next.delete('status')
+    if (id === 'accepted') next.delete('status')
     else next.set('status', id)
     next.delete('highlight')
     setSearchParams(next, { replace: true })
@@ -288,10 +301,12 @@ ${destAddr}`
   }
 
   const pendingCount = statusCounts.accepted ?? 0
+  // "Semua" excludes unpaid pending and cancelled orders so spam cancellations
+  // stay isolated in the dedicated "Dibatalkan" tab.
   const allStatusCount = useMemo(
     () =>
       Object.entries(statusCounts)
-        .filter(([st]) => st !== 'pending')
+        .filter(([st]) => st !== 'pending' && st !== 'cancelled')
         .reduce((sum, [, count]) => sum + count, 0),
     [statusCounts]
   )
@@ -306,8 +321,10 @@ ${destAddr}`
             {TIME_FILTERS.find((t) => t.id === timeFilter)?.label
               ? ` · ${TIME_FILTERS.find((t) => t.id === timeFilter)?.label}`
               : ''}
-            {statusFilter !== 'all' ? ' (terfilter)' : ''}
-            {pendingCount > 0 && ` · ${pendingCount} perlu diproses`}
+            {ALL_STATUS_FILTERS.find((s) => s.id === statusFilter)?.label
+              ? ` · ${ALL_STATUS_FILTERS.find((s) => s.id === statusFilter)?.label}`
+              : ''}
+            {pendingCount > 0 && statusFilter !== 'accepted' && ` · ${pendingCount} perlu diproses`}
           </p>
         </div>
 
@@ -382,8 +399,8 @@ ${destAddr}`
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-            {STATUS_FILTERS.map((st) => (
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+            {MAIN_STATUS_FILTERS.map((st) => (
               <button
                 key={st.id}
                 onClick={() => handleFilterChange(st.id)}
@@ -404,6 +421,32 @@ ${destAddr}`
                 </span>
               </button>
             ))}
+
+            <span className="w-px h-6 bg-stone-200 mx-1 shrink-0" aria-hidden="true" />
+
+            <button
+              key={CANCELLED_STATUS_FILTER.id}
+              onClick={() => handleFilterChange(CANCELLED_STATUS_FILTER.id)}
+              aria-pressed={statusFilter === CANCELLED_STATUS_FILTER.id}
+              title="Pesanan dibatalkan dipisahkan dari tab Semua"
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                statusFilter === CANCELLED_STATUS_FILTER.id
+                  ? 'bg-stone-700 text-white shadow-sm'
+                  : 'bg-stone-100/80 text-stone-500 hover:bg-stone-200/70 border border-dashed border-stone-300'
+              }`}
+            >
+              <i className="fa-solid fa-ban text-[10px] opacity-75" aria-hidden="true"></i>
+              <span>{CANCELLED_STATUS_FILTER.label}</span>
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
+                  statusFilter === CANCELLED_STATUS_FILTER.id
+                    ? 'bg-white/20 text-white'
+                    : 'bg-stone-200/80 text-stone-600'
+                }`}
+              >
+                {statusCounts[CANCELLED_STATUS_FILTER.id] ?? 0}
+              </span>
+            </button>
           </div>
 
           <div className="relative flex-1 min-w-[14rem]">
@@ -437,6 +480,13 @@ ${destAddr}`
           </div>
         </div>
       </div>
+
+      {statusFilter === 'cancelled' && (
+        <div className="px-4 py-2.5 bg-stone-100 border border-stone-200 rounded-2xl text-xs text-stone-600 flex items-center gap-2">
+          <i className="fa-solid fa-circle-info text-stone-400" aria-hidden="true"></i>
+          <span>Pesanan yang dibatalkan dipisahkan dari tab Semua agar daftar pesanan utama tetap bersih dari pembatalan iseng.</span>
+        </div>
+      )}
 
       {loading ? (
         <div className="py-20 flex justify-center">
