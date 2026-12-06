@@ -542,7 +542,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                     </div>
                     {order.courier_type === 'cod' && (
                       <p className="text-[11px] text-amber-900 leading-snug">
-                        Ongkir tidak ditagihkan di aplikasi — tetap ditanggung customer dan dibayarkan langsung ke kurir (COD).
+                        Ongkir tidak ditagihkan di aplikasi, tetap ditanggung customer dan dibayarkan langsung ke kurir (COD).
                       </p>
                     )}
 

@@ -423,7 +423,7 @@ export const AdminWebSocketProvider: React.FC<{ children: React.ReactNode }> = (
           <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-3">
             <span className="flex items-center gap-2">
               <i className="fa-solid fa-triangle-exclamation text-amber-300" aria-hidden="true"></i>
-              Koneksi pesanan real-time terputus — Anda mungkin tidak menerima notifikasi pesanan baru.
+              Koneksi pesanan real-time terputus, Anda mungkin tidak menerima notifikasi pesanan baru.
             </span>
             <button
               onClick={() => window.location.reload()}
