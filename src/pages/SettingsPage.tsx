@@ -104,16 +104,9 @@ export const SettingsPage: React.FC = () => {
 
   /** Mirrors the server's validation so problems surface before the request. */
   const validate = (s: BranchSettings): string | null => {
-    if (s.near_threshold_km < 1) return 'Batas jarak dekat minimal 1 km.'
-    if (s.mid_threshold_km <= s.near_threshold_km)
-      return 'Batas jarak menengah harus lebih besar dari batas dekat.'
-    if (s.max_delivery_radius_km < s.mid_threshold_km)
-      return 'Radius maksimal tidak boleh lebih kecil dari batas jarak menengah.'
+    if (s.max_delivery_radius_km < 1) return 'Radius maksimal minimal 1 km.'
     if (s.max_delivery_radius_km > 50) return 'Radius maksimal tidak boleh lebih dari 50 km.'
-    if (s.base_delivery_fee_mid < s.base_delivery_fee_near || s.base_delivery_fee_far < s.base_delivery_fee_mid)
-      return 'Tarif ongkir harus naik sesuai jarak (dekat ≤ menengah ≤ jauh).'
-    if ([s.base_delivery_fee_near, s.base_delivery_fee_mid, s.base_delivery_fee_far, s.service_fee].some((v) => v < 0))
-      return 'Tarif tidak boleh negatif.'
+    if (s.service_fee < 0) return 'Biaya layanan tidak boleh negatif.'
     if (!s.whatsapp_number?.trim()) return 'Nomor WhatsApp outlet wajib diisi.'
     for (const bucket of ['weekday', 'weekend'] as const) {
       const hours = s.operating_hours[bucket]
@@ -406,23 +399,6 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Delivery pricing */}
-      <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
-        <div>
-          <h3 className="font-serif font-bold text-sm text-stone-900">Tarif Ongkos Kirim</h3>
-          <p className="text-[11px] text-stone-500">
-            Tarif berlaku sama untuk seluruh outlet dan dihitung otomatis dari jarak alamat pelanggan.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4"><span className="block text-[10px] uppercase font-bold tracking-wider text-emerald-700">0–1 km</span><strong className="block text-base text-emerald-800 mt-1">Gratis</strong></div>
-          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4"><span className="block text-[10px] uppercase font-bold tracking-wider text-amber-700">&gt;1–5 km</span><strong className="block text-base text-amber-800 mt-1">Rp8.000</strong></div>
-          <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4"><span className="block text-[10px] uppercase font-bold tracking-wider text-blue-700">&gt;5–10 km</span><strong className="block text-base text-blue-800 mt-1">Rp12.000</strong></div>
-        </div>
-        <p className="text-[11px] text-red-700 font-semibold">Maksimum jarak pengantaran: 10 km.</p>
       </div>
 
       {/* Fees and thresholds */}

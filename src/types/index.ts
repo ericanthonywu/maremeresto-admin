@@ -189,14 +189,8 @@ export interface BranchSettings {
   branch_id: string
   operating_hours: OperatingHours
   max_delivery_radius_km: number
-  base_delivery_fee_near: number
-  base_delivery_fee_mid: number
-  base_delivery_fee_far: number
-  near_threshold_km: number
-  mid_threshold_km: number
   service_fee: number
   min_order_amount: number
-  free_delivery_threshold: number
   whatsapp_number: string
   description?: string
   halal_certificate_id: string
