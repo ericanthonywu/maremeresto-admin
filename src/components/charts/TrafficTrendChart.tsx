@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import * as am5 from '@amcharts/amcharts5'
 import * as am5xy from '@amcharts/amcharts5/xy'
-import am5themes_Animated from '@amcharts/amcharts5/themes/Animated'
+import { createChartRoot } from './createChartRoot'
 import type { TrafficDailyPoint } from '../../api/client'
 
 interface TrafficTrendChartProps {
@@ -40,8 +40,7 @@ export const TrafficTrendChart: React.FC<TrafficTrendChartProps> = ({ data, load
   useEffect(() => {
     if (loading || !hasAny || !chartRef.current) return
 
-    const root = am5.Root.new(chartRef.current)
-    root.setThemes([am5themes_Animated.new(root)])
+    const { root, dispose } = createChartRoot(chartRef.current)
 
     const chart = root.container.children.push(
       am5xy.XYChart.new(root, {
@@ -217,9 +216,7 @@ export const TrafficTrendChart: React.FC<TrafficTrendChartProps> = ({ data, load
     ordersSeries.appear(400)
     chart.appear(400, 50)
 
-    return () => {
-      root.dispose()
-    }
+    return dispose
   }, [chartData, hasAny, loading])
 
   if (loading) {

@@ -15,10 +15,10 @@ const PERIOD_OPTIONS: Array<{ id: DashboardPeriod; label: string; short: string;
   { id: 'yesterday', label: 'Kemarin', short: 'Kemarin', ordersTime: 'yesterday' },
   { id: '7d', label: '7 Hari', short: '7 Hari', ordersTime: '7days' },
   { id: '30d', label: '30 Hari', short: '30 Hari', ordersTime: '30days' },
-  { id: 'month', label: 'Bulan Ini', short: 'Bulan Ini', ordersTime: '30days' },
+  { id: 'month', label: 'Bulan Ini', short: 'Bulan Ini', ordersTime: 'month' },
 ]
 
-const TRAFFIC_DAYS_OPTIONS = [7, 14, 30, 90] as const
+const TRAFFIC_DAYS_OPTIONS = [1, 7, 14, 30, 90] as const
 
 const STATUS_META: Record<OrderStatus, { label: string; cls: string; active?: boolean }> = {
   pending: { label: 'Belum Bayar', cls: 'bg-stone-100 text-stone-600 border-stone-200' },
@@ -62,9 +62,43 @@ function formatDateRange(from?: string, to?: string): string {
   return `${fmt(from)} – ${fmt(to)}`
 }
 
-function formatTimeWIB(iso: string): string {
+function formatJakartaDayKey(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
+
+function formatOrderDateTimeWIB(iso: string): string {
   try {
-    return new Date(iso).toLocaleTimeString('id-ID', {
+    const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return ''
+    const time = d.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Asia/Jakarta',
+    })
+    const todayKey = formatJakartaDayKey(new Date())
+    const orderKey = formatJakartaDayKey(d)
+    if (orderKey === todayKey) {
+      return `Hari ini, ${time} WIB`
+    }
+    const dateLabel = d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'Asia/Jakarta',
+    })
+    return `${dateLabel}, ${time} WIB`
+  } catch {
+    return ''
+  }
+}
+
+function formatClockWIB(date: Date): string {
+  try {
+    return date.toLocaleTimeString('id-ID', {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: 'Asia/Jakarta',
@@ -72,6 +106,12 @@ function formatTimeWIB(iso: string): string {
   } catch {
     return ''
   }
+}
+
+function isAbortError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false
+  const e = err as { name?: string; code?: string }
+  return e.name === 'CanceledError' || e.name === 'AbortError' || e.code === 'ERR_CANCELED'
 }
 
 /** Renders a period-over-period delta, or an honest note when there is no baseline. */
@@ -117,6 +157,7 @@ export const DashboardPage: React.FC = () => {
     branches,
     dashboardScope,
     setDashboardScope,
+    refreshBranches,
   } = useAuth()
   const { subscribeToOrders, subscribeToStatusUpdates } = useAdminWebSocket()
 
@@ -129,12 +170,17 @@ export const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [trafficLoading, setTrafficLoading] = useState(false)
+  const [trafficError, setTrafficError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+
+  const statsAbortRef = useRef<AbortController | null>(null)
+  const trafficAbortRef = useRef<AbortController | null>(null)
 
   const canViewTraffic = isOwner || user?.role === 'branch_admin'
   const isNetworkView = isOwner && dashboardScope === 'network'
   const scopedBranchId = isNetworkView ? undefined : (activeBranchId ?? undefined)
+  const scopeQuery = isNetworkView ? '&scope=all' : ''
 
   const activePeriodMeta = useMemo(
     () => PERIOD_OPTIONS.find((p) => p.id === period) ?? PERIOD_OPTIONS[0],
@@ -147,22 +193,30 @@ export const DashboardPage: React.FC = () => {
         setLoading(false)
         return
       }
+      statsAbortRef.current?.abort()
+      const controller = new AbortController()
+      statsAbortRef.current = controller
+
       if (silent) setRefreshing(true)
       else setLoading(true)
       setError(null)
 
       try {
         const data = isOwner
-          ? await adminApi.getOwnerDashboard(scopedBranchId, period)
-          : await adminApi.getBranchDashboard(activeBranchId!, period)
+          ? await adminApi.getOwnerDashboard(scopedBranchId, period, controller.signal)
+          : await adminApi.getBranchDashboard(activeBranchId!, period, controller.signal)
 
+        if (controller.signal.aborted) return
         setStats(data)
         setLastUpdated(new Date())
       } catch (err) {
+        if (controller.signal.aborted || isAbortError(err)) return
         setError(errorMessage(err, 'Gagal memuat statistik dashboard.'))
       } finally {
-        setLoading(false)
-        setRefreshing(false)
+        if (statsAbortRef.current === controller) {
+          setLoading(false)
+          setRefreshing(false)
+        }
       }
     },
     [isOwner, scopedBranchId, activeBranchId, period]
@@ -171,23 +225,38 @@ export const DashboardPage: React.FC = () => {
   const loadTraffic = useCallback(async () => {
     if (!canViewTraffic) return
     if (!isOwner && !activeBranchId) return
+    trafficAbortRef.current?.abort()
+    const controller = new AbortController()
+    trafficAbortRef.current = controller
+
     setTrafficLoading(true)
+    setTrafficError(null)
     try {
-      const data = await adminApi.getTrafficAnalytics(trafficDays, scopedBranchId)
+      const data = await adminApi.getTrafficAnalytics(trafficDays, scopedBranchId, controller.signal)
+      if (controller.signal.aborted) return
       setTraffic(data)
-    } catch {
-      // Traffic panel is supplementary; never block main sales KPIs.
+    } catch (err) {
+      if (controller.signal.aborted || isAbortError(err)) return
+      setTrafficError(errorMessage(err, 'Gagal memuat data traffic & QR.'))
     } finally {
-      setTrafficLoading(false)
+      if (trafficAbortRef.current === controller) {
+        setTrafficLoading(false)
+      }
     }
   }, [canViewTraffic, isOwner, activeBranchId, trafficDays, scopedBranchId])
 
   useEffect(() => {
     void loadStats(false)
+    return () => {
+      statsAbortRef.current?.abort()
+    }
   }, [loadStats])
 
   useEffect(() => {
     void loadTraffic()
+    return () => {
+      trafficAbortRef.current?.abort()
+    }
   }, [loadTraffic])
 
   // Keep figures live via WebSocket, debounced so bursts do not flood the API.
@@ -226,6 +295,58 @@ export const DashboardPage: React.FC = () => {
     },
     [isOwner, activeBranchId, setActiveBranchId, navigate]
   )
+
+  const handleOpenUnavailableMenu = useCallback(() => {
+    if (isNetworkView && stats?.branches?.length) {
+      const currentRow = stats.branches.find((b) => b.branch_id === activeBranchId)
+      if (!currentRow || currentRow.unavailable_menu_count === 0) {
+        const target = stats.branches.find((b) => b.unavailable_menu_count > 0)
+        if (target) setActiveBranchId(target.branch_id)
+      }
+    }
+    navigate('/menu?availability=unavailable')
+  }, [isNetworkView, stats?.branches, activeBranchId, setActiveBranchId, navigate])
+
+  const handleOpenBranchOrders = useCallback(
+    (e: React.MouseEvent, branchId: string) => {
+      e.stopPropagation()
+      setActiveBranchId(branchId)
+      navigate('/orders?status=active&time=all')
+    },
+    [setActiveBranchId, navigate]
+  )
+
+  const handleOpenBranchUnavailableMenu = useCallback(
+    (e: React.MouseEvent, branchId: string) => {
+      e.stopPropagation()
+      setActiveBranchId(branchId)
+      navigate('/menu?availability=unavailable')
+    },
+    [setActiveBranchId, navigate]
+  )
+
+  const handleSelectPreOrder = useCallback(
+    (when: 'today' | 'tomorrow' | 'upcoming') => {
+      if (when === 'today') {
+        navigate(`/orders?status=all&time=today&order_type=scheduled${scopeQuery}`)
+      } else if (when === 'tomorrow') {
+        navigate(`/orders?status=all&time=tomorrow&order_type=scheduled${scopeQuery}`)
+      } else {
+        navigate(`/orders?status=active&time=all&order_type=scheduled${scopeQuery}`)
+      }
+    },
+    [navigate, scopeQuery]
+  )
+
+  const sortedBranches = useMemo(() => {
+    if (!stats?.branches) return []
+    return [...stats.branches].sort((a, b) => {
+      const av = salesMetric === 'revenue' ? a.revenue : a.net_sales
+      const bv = salesMetric === 'revenue' ? b.revenue : b.net_sales
+      if (bv !== av) return bv - av
+      return b.orders - a.orders
+    })
+  }, [stats?.branches, salesMetric])
 
   const scopeLabel = isNetworkView
     ? `Seluruh Jaringan (${branches.length} outlet)`
@@ -301,7 +422,7 @@ export const DashboardPage: React.FC = () => {
               <>
                 <span className="text-stone-300">·</span>
                 <span className="text-[11px] text-stone-400">
-                  Diperbarui {lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
+                  Diperbarui {formatClockWIB(lastUpdated)} WIB
                 </span>
               </>
             )}
@@ -366,6 +487,7 @@ export const DashboardPage: React.FC = () => {
             onClick={() => {
               void loadStats(true)
               void loadTraffic()
+              void refreshBranches()
             }}
             disabled={refreshing}
             title="Muat ulang data"
@@ -400,7 +522,7 @@ export const DashboardPage: React.FC = () => {
         <div className="flex items-center gap-2.5 flex-wrap">
           {(stats?.pending_orders ?? 0) > 0 && (
             <Link
-              to="/orders?status=accepted&time=all"
+              to={`/orders?status=active&time=all${scopeQuery}`}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold hover:bg-red-100 transition-colors"
             >
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" aria-hidden="true"></span>
@@ -411,7 +533,7 @@ export const DashboardPage: React.FC = () => {
 
           {(stats?.order_types?.scheduled_today ?? 0) > 0 && (
             <Link
-              to="/orders?status=all&time=today"
+              to={`/orders?status=all&time=today&order_type=scheduled${scopeQuery}`}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-violet-50 border border-violet-200 text-violet-800 text-xs font-bold hover:bg-violet-100 transition-colors"
             >
               <i className="fa-solid fa-calendar-day text-violet-600" aria-hidden="true"></i>
@@ -420,14 +542,15 @@ export const DashboardPage: React.FC = () => {
           )}
 
           {(stats?.unavailable_menu_count ?? 0) > 0 && (
-            <Link
-              to="/menu?availability=unavailable"
+            <button
+              type="button"
+              onClick={handleOpenUnavailableMenu}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors"
             >
               <i className="fa-solid fa-triangle-exclamation text-amber-600" aria-hidden="true"></i>
               <span>{stats?.unavailable_menu_count} menu sedang nonaktif / habis</span>
               <i className="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
-            </Link>
+            </button>
           )}
 
           {!isNetworkView && activeBranch && !activeBranch.is_open_now && (
@@ -550,8 +673,8 @@ export const DashboardPage: React.FC = () => {
           {!loading && (
             <>
               <DeltaBadge
-                value={stats?.net_sales_delta_pct ?? null}
-                label={`bersih ${stats?.comparison_label ?? ''}`}
+                value={stats?.avg_order_delta_pct ?? null}
+                label={stats?.comparison_label}
               />
               <div className="flex items-center justify-between gap-2 mt-2.5 text-[10px] text-stone-500">
                 <span>Rata-rata bersih</span>
@@ -564,10 +687,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 4. Live Active Queue */}
-        <Link
-          to="/orders?status=accepted&time=all"
-          className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:border-brand-300 hover:shadow-md transition-all group flex flex-col justify-between"
-        >
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:border-brand-300 hover:shadow-md transition-all flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3 gap-2">
               <span className="text-[11px] text-stone-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
@@ -587,18 +707,46 @@ export const DashboardPage: React.FC = () => {
                 <i className="fa-solid fa-clock text-sm"></i>
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-mono">
+            <Link
+              to={`/orders?status=active&time=all${scopeQuery}`}
+              className="inline-block text-2xl sm:text-3xl font-extrabold text-stone-900 hover:text-brand-700 font-mono transition-colors"
+            >
               {loading ? '—' : stats?.pending_orders ?? 0}
-            </div>
-            <p className="text-[10px] text-stone-400 mt-1.5">
-              Lunas menunggu diproses, disiapkan, atau diantar
-            </p>
+            </Link>
+            {!loading && (stats?.pending_orders ?? 0) > 0 && stats?.active_queue ? (
+              <div className="flex items-center gap-1.5 flex-wrap mt-2">
+                {[
+                  { id: 'accepted', label: 'Menunggu', count: stats.active_queue.accepted, cls: 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100' },
+                  { id: 'preparing', label: 'Disiapkan', count: stats.active_queue.preparing, cls: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
+                  { id: 'ready', label: 'Siap', count: stats.active_queue.ready, cls: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100' },
+                  { id: 'on_the_way', label: 'Diantar', count: stats.active_queue.on_the_way, cls: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' },
+                ]
+                  .filter((stage) => stage.count > 0)
+                  .map((stage) => (
+                    <Link
+                      key={stage.id}
+                      to={`/orders?status=${stage.id}&time=all${scopeQuery}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold transition-colors ${stage.cls}`}
+                    >
+                      <span>{stage.label}</span>
+                      <span className="font-mono">{stage.count}</span>
+                    </Link>
+                  ))}
+              </div>
+            ) : (
+              <p className="text-[10px] text-stone-400 mt-1.5">
+                Lunas menunggu diproses, disiapkan, atau diantar
+              </p>
+            )}
           </div>
-          <p className="text-[11px] text-brand-600 font-bold mt-3 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-            <span>Buka daftar pesanan</span>
-            <i className="fa-solid fa-arrow-right text-[9px]" aria-hidden="true"></i>
-          </p>
-        </Link>
+          <Link
+            to={`/orders?status=active&time=all${scopeQuery}`}
+            className="text-[11px] text-brand-600 hover:text-brand-700 font-bold mt-3 inline-flex items-center gap-1 group"
+          >
+            <span>Buka antrean aktif</span>
+            <i className="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform" aria-hidden="true"></i>
+          </Link>
+        </div>
       </div>
 
       {/* Main Charts Row: Sales Trend (amCharts 5) + Order Type Donut (amCharts 5) */}
@@ -675,7 +823,11 @@ export const DashboardPage: React.FC = () => {
               Distribusi Antar, Ambil di Outlet, dan Pre-Order · {activePeriodMeta.label}
             </p>
           </div>
-          <OrderTypeDonutChart breakdown={stats?.order_types} loading={loading} />
+          <OrderTypeDonutChart
+            breakdown={stats?.order_types}
+            loading={loading}
+            onSelectPreOrder={handleSelectPreOrder}
+          />
         </div>
       </div>
 
@@ -728,14 +880,16 @@ export const DashboardPage: React.FC = () => {
                     Menu Habis
                   </th>
                   <th className="text-right py-2.5 pl-2 font-bold text-stone-500 uppercase tracking-wider">
-                    Kontribusi
+                    Kontribusi ({salesMetric === 'revenue' ? 'Omzet' : 'Bersih'})
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {stats.branches.map((b) => {
-                  const share =
-                    stats.total_revenue > 0 ? (b.revenue / stats.total_revenue) * 100 : 0
+                {sortedBranches.map((b) => {
+                  const metricTotal =
+                    salesMetric === 'revenue' ? stats.total_revenue : stats.net_sales
+                  const metricValue = salesMetric === 'revenue' ? b.revenue : b.net_sales
+                  const share = metricTotal > 0 ? (metricValue / metricTotal) * 100 : 0
                   return (
                     <tr
                       key={b.branch_id}
@@ -767,9 +921,14 @@ export const DashboardPage: React.FC = () => {
                       </td>
                       <td className="py-3 px-2 text-center">
                         {b.pending_orders > 0 ? (
-                          <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 font-mono font-extrabold text-[11px]">
+                          <button
+                            type="button"
+                            onClick={(e) => handleOpenBranchOrders(e, b.branch_id)}
+                            title={`Buka antrean aktif ${b.branch_name}`}
+                            className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 font-mono font-extrabold text-[11px] transition-colors"
+                          >
                             {b.pending_orders}
-                          </span>
+                          </button>
                         ) : (
                           <span className="text-stone-300 font-mono">0</span>
                         )}
@@ -780,10 +939,18 @@ export const DashboardPage: React.FC = () => {
                           <div className="text-[10px] text-stone-400">{b.cancelled_orders} batal</div>
                         )}
                       </td>
-                      <td className="py-3 px-2 text-right font-mono font-bold text-stone-900">
+                      <td
+                        className={`py-3 px-2 text-right font-mono ${
+                          salesMetric === 'revenue' ? 'font-bold text-stone-900' : 'text-stone-600'
+                        }`}
+                      >
                         {formatRupiah(b.revenue)}
                       </td>
-                      <td className="py-3 px-2 text-right font-mono text-stone-600 hidden md:table-cell">
+                      <td
+                        className={`py-3 px-2 text-right font-mono hidden md:table-cell ${
+                          salesMetric === 'net_sales' ? 'font-bold text-stone-900' : 'text-stone-600'
+                        }`}
+                      >
                         {formatRupiah(b.net_sales)}
                       </td>
                       <td className="py-3 px-2 text-right font-mono text-stone-600 hidden lg:table-cell">
@@ -791,9 +958,14 @@ export const DashboardPage: React.FC = () => {
                       </td>
                       <td className="py-3 px-2 text-center hidden sm:table-cell">
                         {b.unavailable_menu_count > 0 ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-mono font-bold text-[10px]">
+                          <button
+                            type="button"
+                            onClick={(e) => handleOpenBranchUnavailableMenu(e, b.branch_id)}
+                            title={`Lihat menu habis di ${b.branch_name}`}
+                            className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 font-mono font-bold text-[10px] transition-colors"
+                          >
                             {b.unavailable_menu_count}
-                          </span>
+                          </button>
                         ) : (
                           <span className="text-emerald-600 text-[10px] font-bold">Lengkap</span>
                         )}
@@ -906,7 +1078,7 @@ export const DashboardPage: React.FC = () => {
               </p>
             </div>
             <Link
-              to={`/orders?status=all&time=${activePeriodMeta.ordersTime}`}
+              to={`/orders?status=all&time=${activePeriodMeta.ordersTime}${scopeQuery}`}
               className="text-[11px] font-bold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1 shrink-0"
             >
               <span>Semua pesanan</span>
@@ -960,7 +1132,13 @@ export const DashboardPage: React.FC = () => {
                         )}
                         <span>{orderTypeLabel(ord.order_type)}</span>
                         <span>·</span>
-                        <span className="font-mono">{formatTimeWIB(ord.created_at)} WIB</span>
+                        <span className="font-mono">{formatOrderDateTimeWIB(ord.created_at)}</span>
+                        {ord.order_type === 'scheduled' && ord.scheduled_at && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
+                            <i className="fa-solid fa-calendar-clock text-[9px]" aria-hidden="true"></i>
+                            Jadwal: {formatOrderDateTimeWIB(ord.scheduled_at)}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="text-right shrink-0 space-y-1">
@@ -982,17 +1160,17 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Traffic & QR Analytics (scoped to network or selected outlet) */}
-      {canViewTraffic && traffic && (
+      {canViewTraffic && (
         <div className="bg-white rounded-3xl p-4 sm:p-6 border border-stone-200 shadow-sm space-y-5">
           <div className="flex items-start justify-between flex-wrap gap-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-serif font-bold text-base text-stone-900">
-                  Traffic &amp; Sumber QR ({traffic.days} Hari)
+                  Traffic &amp; Sumber QR ({trafficDays === 1 ? 'Hari Ini' : `${trafficDays} Hari`})
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600 border border-stone-200">
-                  {traffic.branch_scoped
-                    ? `Outlet: ${traffic.branch_name || activeBranch?.name || 'Aktif'}`
+                  {!isNetworkView
+                    ? `Outlet: ${traffic?.branch_name || activeBranch?.name || 'Aktif'}`
                     : 'Seluruh Jaringan'}
                 </span>
               </div>
@@ -1014,13 +1192,41 @@ export const DashboardPage: React.FC = () => {
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                 >
-                  {d}H
+                  {d === 1 ? '1H' : `${d}H`}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {trafficError && (
+            <div
+              role="alert"
+              className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3"
+            >
+              <span className="flex items-center gap-2">
+                <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                {trafficError}
+              </span>
+              <button type="button" onClick={() => void loadTraffic()} className="underline shrink-0 font-bold">
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {!traffic ? (
+            trafficLoading ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="h-20 bg-stone-100 rounded-2xl animate-pulse" />
+                  ))}
+                </div>
+                <div className="h-60 bg-stone-100/80 rounded-2xl animate-pulse" />
+              </div>
+            ) : null
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
                 Total Kunjungan
@@ -1144,6 +1350,8 @@ export const DashboardPage: React.FC = () => {
                 </tbody>
               </table>
             </div>
+          )}
+            </>
           )}
         </div>
       )}

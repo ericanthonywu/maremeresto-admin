@@ -191,6 +191,7 @@ export const adminApi = {
   // ---- Orders -----------------------------------------------------------
   getOrders: async (params?: {
     status?: string
+    order_type?: string
     branch_id?: string
     search?: string
     date_from?: string
@@ -359,18 +360,30 @@ export const adminApi = {
   },
 
   // ---- Dashboard --------------------------------------------------------
-  getBranchDashboard: async (branchId: string, period: DashboardPeriod = 'today'): Promise<DashboardStats> => {
-    const res = await api.get('/admin/dashboard', { params: { branch_id: branchId, period } })
+  getBranchDashboard: async (
+    branchId: string,
+    period: DashboardPeriod = 'today',
+    signal?: AbortSignal
+  ): Promise<DashboardStats> => {
+    const res = await api.get('/admin/dashboard', {
+      params: { branch_id: branchId, period },
+      signal,
+    })
     return res.data.data
   },
 
   /** Network-wide, or one outlet when branchId is given. */
-  getOwnerDashboard: async (branchId?: string, period: DashboardPeriod = 'today'): Promise<DashboardStats> => {
+  getOwnerDashboard: async (
+    branchId?: string,
+    period: DashboardPeriod = 'today',
+    signal?: AbortSignal
+  ): Promise<DashboardStats> => {
     const res = await api.get('/owner/dashboard', {
       params: {
         ...(branchId ? { branch_id: branchId } : {}),
         period,
       },
+      signal,
     })
     return res.data.data
   },
@@ -406,12 +419,17 @@ export const adminApi = {
     return res.data.data
   },
 
-  getTrafficAnalytics: async (days = 30, branchId?: string): Promise<TrafficAnalytics> => {
+  getTrafficAnalytics: async (
+    days = 30,
+    branchId?: string,
+    signal?: AbortSignal
+  ): Promise<TrafficAnalytics> => {
     const res = await api.get('/admin/analytics/traffic', {
       params: {
         days,
         ...(branchId ? { branch_id: branchId } : {}),
       },
+      signal,
     })
     return res.data.data
   },

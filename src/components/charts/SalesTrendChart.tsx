@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import * as am5 from '@amcharts/amcharts5'
 import * as am5xy from '@amcharts/amcharts5/xy'
-import am5themes_Animated from '@amcharts/amcharts5/themes/Animated'
+import { createChartRoot } from './createChartRoot'
 import { formatRupiah } from '../../api/client'
 import type { SalesSeriesPoint } from '../../types'
 
@@ -48,8 +48,7 @@ export const SalesTrendChart: React.FC<SalesTrendChartProps> = ({
   useEffect(() => {
     if (loading || !hasActivity || !chartRef.current) return
 
-    const root = am5.Root.new(chartRef.current)
-    root.setThemes([am5themes_Animated.new(root)])
+    const { root, dispose } = createChartRoot(chartRef.current)
     root.interfaceColors.set('grid', am5.color(0xe7e5e4))
     root.interfaceColors.set('text', am5.color(0x57534e))
 
@@ -245,9 +244,7 @@ export const SalesTrendChart: React.FC<SalesTrendChartProps> = ({
     moneySeries.appear(450)
     chart.appear(450, 50)
 
-    return () => {
-      root.dispose()
-    }
+    return dispose
   }, [chartData, granularity, metric, loading, hasActivity])
 
   if (loading) {

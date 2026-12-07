@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import * as am5 from '@amcharts/amcharts5'
 import * as am5xy from '@amcharts/amcharts5/xy'
-import am5themes_Animated from '@amcharts/amcharts5/themes/Animated'
+import { createChartRoot } from './createChartRoot'
 import { formatRupiah } from '../../api/client'
 import type { BranchSalesPoint } from '../../types'
 
@@ -32,16 +32,23 @@ export const BranchComparisonChart: React.FC<BranchComparisonChartProps> = ({
 
   const chartData = useMemo(
     () =>
-      branches.map((b) => ({
-        branch_id: b.branch_id,
-        branch_name: b.branch_name,
-        orders: b.orders,
-        value: metric === 'revenue' ? b.revenue : b.net_sales,
-        revenueFmt: formatRupiah(b.revenue),
-        netSalesFmt: formatRupiah(b.net_sales),
-        avgFmt: formatRupiah(b.avg_order),
-        labelText: `${formatCompactRupiah(metric === 'revenue' ? b.revenue : b.net_sales)} · ${b.orders} order`,
-      })),
+      [...branches]
+        .sort((a, b) => {
+          const av = metric === 'revenue' ? a.revenue : a.net_sales
+          const bv = metric === 'revenue' ? b.revenue : b.net_sales
+          if (bv !== av) return bv - av
+          return b.orders - a.orders
+        })
+        .map((b) => ({
+          branch_id: b.branch_id,
+          branch_name: b.branch_name,
+          orders: b.orders,
+          value: metric === 'revenue' ? b.revenue : b.net_sales,
+          revenueFmt: formatRupiah(b.revenue),
+          netSalesFmt: formatRupiah(b.net_sales),
+          avgFmt: formatRupiah(b.avg_order),
+          labelText: `${formatCompactRupiah(metric === 'revenue' ? b.revenue : b.net_sales)} · ${b.orders} order`,
+        })),
     [branches, metric]
   )
 
@@ -50,8 +57,7 @@ export const BranchComparisonChart: React.FC<BranchComparisonChartProps> = ({
   useEffect(() => {
     if (!hasAny || !chartRef.current) return
 
-    const root = am5.Root.new(chartRef.current)
-    root.setThemes([am5themes_Animated.new(root)])
+    const { root, dispose } = createChartRoot(chartRef.current)
 
     const chart = root.container.children.push(
       am5xy.XYChart.new(root, {
@@ -179,9 +185,7 @@ export const BranchComparisonChart: React.FC<BranchComparisonChartProps> = ({
     series.appear(450)
     chart.appear(450, 50)
 
-    return () => {
-      root.dispose()
-    }
+    return dispose
   }, [chartData, metric, hasAny])
 
   if (!hasAny) return null

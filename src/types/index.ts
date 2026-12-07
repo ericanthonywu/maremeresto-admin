@@ -281,6 +281,13 @@ export interface BranchSalesPoint {
   unavailable_menu_count: number
 }
 
+export interface ActiveQueueBreakdown {
+  accepted: number
+  preparing: number
+  ready: number
+  on_the_way: number
+}
+
 export interface DashboardStats {
   period: DashboardPeriod
   granularity: 'hourly' | 'daily'
@@ -296,6 +303,7 @@ export interface DashboardStats {
   avg_order: number
   avg_net_order: number
   pending_orders: number
+  active_queue?: ActiveQueueBreakdown
   unpaid_orders: number
   completed_orders: number
   cancelled_orders: number
@@ -305,6 +313,7 @@ export interface DashboardStats {
   orders_delta_pct: number | null
   revenue_delta_pct: number | null
   net_sales_delta_pct: number | null
+  avg_order_delta_pct: number | null
   hourly: HourlySalesPoint[]
   series: SalesSeriesPoint[]
   order_types: OrderTypeBreakdown

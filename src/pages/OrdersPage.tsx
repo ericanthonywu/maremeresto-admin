@@ -8,30 +8,51 @@ import { RefundOrderModal } from '../components/RefundOrderModal'
 import { OrderRow, effectiveOrderTime, nextStatusFor } from '../components/OrderRow'
 import type { Order } from '../types'
 
+const ACTIVE_ORDER_STATUSES = new Set(['accepted', 'preparing', 'ready', 'on_the_way'])
+
 const MAIN_STATUS_FILTERS: Array<{ id: string; label: string }> = [
   { id: 'all', label: 'Semua' },
+  { id: 'active', label: 'Antrean Aktif' },
   { id: 'accepted', label: 'Belum Diproses' },
   { id: 'completed', label: 'Diproses / Selesai' },
   { id: 'rejected', label: 'Ditolak' },
   { id: 'refunded', label: 'Direfund' },
 ]
 
+const STAGE_STATUS_FILTERS: Array<{ id: string; label: string }> = [
+  { id: 'preparing', label: 'Disiapkan' },
+  { id: 'ready', label: 'Siap' },
+  { id: 'on_the_way', label: 'Diantar' },
+]
+
 const CANCELLED_STATUS_FILTER = { id: 'cancelled', label: 'Dibatalkan' }
 
-const ALL_STATUS_FILTERS = [...MAIN_STATUS_FILTERS, CANCELLED_STATUS_FILTER]
+const ALL_STATUS_FILTERS = [...MAIN_STATUS_FILTERS, ...STAGE_STATUS_FILTERS, CANCELLED_STATUS_FILTER]
 const VALID_STATUS_FILTER_IDS = new Set(ALL_STATUS_FILTERS.map((s) => s.id))
 
-type TimeFilter = 'today' | 'tomorrow' | 'yesterday' | '7days' | '30days' | 'custom' | 'all'
+type OrderTypeFilter = 'all' | 'delivery' | 'pickup' | 'scheduled'
+
+const ORDER_TYPE_FILTERS: Array<{ id: OrderTypeFilter; label: string }> = [
+  { id: 'all', label: 'Semua Tipe' },
+  { id: 'delivery', label: 'Antar' },
+  { id: 'pickup', label: 'Ambil' },
+  { id: 'scheduled', label: 'Pre-Order' },
+]
+const VALID_ORDER_TYPE_IDS = new Set<string>(ORDER_TYPE_FILTERS.map((t) => t.id))
+
+type TimeFilter = 'today' | 'tomorrow' | 'yesterday' | '7days' | 'month' | '30days' | 'custom' | 'all'
 
 const TIME_FILTERS: Array<{ id: TimeFilter; label: string }> = [
   { id: 'today', label: 'Hari Ini' },
   { id: 'tomorrow', label: 'Besok' },
   { id: 'yesterday', label: 'Kemarin' },
   { id: '7days', label: '7 Hari Terakhir' },
+  { id: 'month', label: 'Bulan Ini' },
   { id: '30days', label: '30 Hari Terakhir' },
   { id: 'custom', label: 'Pilih Tanggal' },
   { id: 'all', label: 'Semua Waktu' },
 ]
+const VALID_TIME_FILTER_IDS = new Set<string>(TIME_FILTERS.map((t) => t.id))
 
 function formatJakartaDate(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -50,6 +71,11 @@ function shiftJakartaDate(daysOffset: number): string {
   return formatJakartaDate(new Date(Date.now() + daysOffset * 86400000))
 }
 
+function startOfJakartaMonth(): string {
+  const today = formatJakartaDate(new Date())
+  return `${today.slice(0, 8)}01`
+}
+
 function sortOrdersByEffectiveTime(list: Order[]): Order[] {
   return [...list].sort((a, b) => {
     const ta = new Date(effectiveOrderTime(a)).getTime()
@@ -61,9 +87,22 @@ function sortOrdersByEffectiveTime(list: Order[]): Order[] {
 
 export const OrdersPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams()
-  const { activeBranchId, isOwner } = useAuth()
+  const { activeBranchId, activeBranch, branches, isOwner } = useAuth()
   const { subscribeToOrders, subscribeToStatusUpdates } = useAdminWebSocket()
   const { setUnreadCount } = useNotifications()
+
+  const allBranchesScope = isOwner && searchParams.get('scope') === 'all'
+  const prevBranchIdRef = useRef<string | null>(activeBranchId)
+
+  // If owner switches outlet from the sidebar while viewing all outlets, exit all-outlets scope.
+  useEffect(() => {
+    if (prevBranchIdRef.current !== null && activeBranchId !== prevBranchIdRef.current && allBranchesScope) {
+      const next = new URLSearchParams(searchParams)
+      next.delete('scope')
+      setSearchParams(next, { replace: true })
+    }
+    prevBranchIdRef.current = activeBranchId
+  }, [activeBranchId, allBranchesScope, searchParams, setSearchParams])
 
   const [orders, setOrders] = useState<Order[]>([])
   const [total, setTotal] = useState(0)
@@ -73,8 +112,15 @@ export const OrdersPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState(
     initialStatus && VALID_STATUS_FILTER_IDS.has(initialStatus) ? initialStatus : 'accepted'
   )
+  const initialTime = searchParams.get('time')
   const [timeFilter, setTimeFilter] = useState<TimeFilter>(
-    (searchParams.get('time') as TimeFilter) || 'today'
+    initialTime && VALID_TIME_FILTER_IDS.has(initialTime) ? (initialTime as TimeFilter) : 'today'
+  )
+  const initialOrderType = searchParams.get('order_type')
+  const [orderTypeFilter, setOrderTypeFilter] = useState<OrderTypeFilter>(
+    initialOrderType && VALID_ORDER_TYPE_IDS.has(initialOrderType)
+      ? (initialOrderType as OrderTypeFilter)
+      : 'all'
   )
   const [customDateFrom, setCustomDateFrom] = useState(() => shiftJakartaDate(0))
   const [customDateTo, setCustomDateTo] = useState(() => shiftJakartaDate(0))
@@ -111,6 +157,8 @@ export const OrdersPage: React.FC = () => {
       }
       case '7days':
         return { date_from: shiftJakartaDate(-6), date_to: shiftJakartaDate(0) }
+      case 'month':
+        return { date_from: startOfJakartaMonth(), date_to: shiftJakartaDate(0) }
       case '30days':
         return { date_from: shiftJakartaDate(-29), date_to: shiftJakartaDate(0) }
       case 'custom':
@@ -139,8 +187,9 @@ export const OrdersPage: React.FC = () => {
     try {
       const res = await adminApi.getOrders({
         status: statusFilter !== 'all' ? statusFilter : undefined,
+        order_type: orderTypeFilter !== 'all' ? orderTypeFilter : undefined,
         search: searchQuery || undefined,
-        branch_id: isOwner ? (activeBranchId ?? undefined) : undefined,
+        branch_id: isOwner ? (allBranchesScope ? undefined : (activeBranchId ?? undefined)) : undefined,
         date_from: dateRange.date_from,
         date_to: dateRange.date_to,
         include_active: dateRange.include_active,
@@ -159,7 +208,7 @@ export const OrdersPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [statusFilter, searchQuery, activeBranchId, isOwner, dateRange, setUnreadCount])
+  }, [statusFilter, orderTypeFilter, searchQuery, activeBranchId, allBranchesScope, isOwner, dateRange, setUnreadCount])
 
   useEffect(() => {
     setLoading(true)
@@ -170,12 +219,16 @@ export const OrdersPage: React.FC = () => {
   useEffect(() => {
     const unsubOrders = subscribeToOrders((incomingOrder) => {
       if (incomingOrder.status === 'pending') return
-      const inBranchScope = !isOwner || !activeBranchId || incomingOrder.branch_id === activeBranchId
+      const inBranchScope = !isOwner || allBranchesScope || !activeBranchId || incomingOrder.branch_id === activeBranchId
       const inStatusScope =
         statusFilter === 'all'
           ? incomingOrder.status !== 'cancelled'
-          : incomingOrder.status === statusFilter
-      if (inBranchScope && inStatusScope && (timeFilter === 'today' || timeFilter === 'all' || timeFilter === '7days' || timeFilter === '30days')) {
+          : statusFilter === 'active'
+            ? ACTIVE_ORDER_STATUSES.has(incomingOrder.status)
+            : incomingOrder.status === statusFilter
+      const inOrderTypeScope =
+        orderTypeFilter === 'all' || incomingOrder.order_type === orderTypeFilter
+      if (inBranchScope && inStatusScope && inOrderTypeScope && (timeFilter === 'today' || timeFilter === 'all' || timeFilter === '7days' || timeFilter === 'month' || timeFilter === '30days')) {
         setOrders((prev) => {
           const exists = prev.some((o) => o.id === incomingOrder.id)
           const next = exists
@@ -193,7 +246,7 @@ export const OrdersPage: React.FC = () => {
       unsubOrders()
       unsubStatus()
     }
-  }, [subscribeToOrders, subscribeToStatusUpdates, loadOrders, isOwner, activeBranchId, statusFilter, timeFilter])
+  }, [subscribeToOrders, subscribeToStatusUpdates, loadOrders, isOwner, activeBranchId, allBranchesScope, statusFilter, orderTypeFilter, timeFilter])
 
   // Scroll a notification's order into view once it is on screen.
   useEffect(() => {
@@ -300,7 +353,31 @@ ${destAddr}`
     setSearchParams(next, { replace: true })
   }
 
+  const handleOrderTypeFilterChange = (id: OrderTypeFilter) => {
+    setOrderTypeFilter(id)
+    const next = new URLSearchParams(searchParams)
+    if (id === 'all') next.delete('order_type')
+    else next.set('order_type', id)
+    next.delete('highlight')
+    setSearchParams(next, { replace: true })
+  }
+
+  const handleToggleAllBranchesScope = () => {
+    const next = new URLSearchParams(searchParams)
+    if (allBranchesScope) next.delete('scope')
+    else next.set('scope', 'all')
+    next.delete('highlight')
+    setSearchParams(next, { replace: true })
+  }
+
   const pendingCount = statusCounts.accepted ?? 0
+  const activeStatusCount =
+    (statusCounts.accepted ?? 0) +
+    (statusCounts.preparing ?? 0) +
+    (statusCounts.ready ?? 0) +
+    (statusCounts.on_the_way ?? 0)
+  const hasStageActivity =
+    STAGE_STATUS_FILTERS.some((st) => (statusCounts[st.id] ?? 0) > 0 || statusFilter === st.id)
   // "Semua" excludes unpaid pending and cancelled orders so spam cancellations
   // stay isolated in the dedicated "Dibatalkan" tab.
   const allStatusCount = useMemo(
@@ -315,7 +392,23 @@ ${destAddr}`
     <div className="space-y-6">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-bold text-stone-900">Pesanan</h1>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="font-serif text-2xl font-bold text-stone-900">Pesanan</h1>
+            {isOwner && branches.length > 1 && (
+              <button
+                type="button"
+                onClick={handleToggleAllBranchesScope}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                  allBranchesScope
+                    ? 'bg-brand-50 text-brand-800 border-brand-200 hover:bg-brand-100'
+                    : 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200'
+                }`}
+                title={allBranchesScope ? 'Klik untuk filter ke outlet aktif saja' : 'Klik untuk lihat pesanan seluruh outlet'}
+              >
+                {allBranchesScope ? `Semua Outlet (${branches.length})` : (activeBranch?.name ?? 'Outlet Aktif')}
+              </button>
+            )}
+          </div>
           <p className="text-xs text-stone-500">
             {total} pesanan
             {TIME_FILTERS.find((t) => t.id === timeFilter)?.label
@@ -323,6 +416,9 @@ ${destAddr}`
               : ''}
             {ALL_STATUS_FILTERS.find((s) => s.id === statusFilter)?.label
               ? ` · ${ALL_STATUS_FILTERS.find((s) => s.id === statusFilter)?.label}`
+              : ''}
+            {orderTypeFilter !== 'all'
+              ? ` · ${ORDER_TYPE_FILTERS.find((t) => t.id === orderTypeFilter)?.label ?? orderTypeFilter}`
               : ''}
             {pendingCount > 0 && statusFilter !== 'accepted' && ` · ${pendingCount} perlu diproses`}
           </p>
@@ -417,10 +513,41 @@ ${destAddr}`
                     statusFilter === st.id ? 'bg-white/20 text-white' : 'bg-stone-200/70 text-stone-700'
                   }`}
                 >
-                  {st.id === 'all' ? allStatusCount : (statusCounts[st.id] ?? 0)}
+                  {st.id === 'all'
+                    ? allStatusCount
+                    : st.id === 'active'
+                      ? activeStatusCount
+                      : (statusCounts[st.id] ?? 0)}
                 </span>
               </button>
             ))}
+
+            {hasStageActivity && (
+              <>
+                <span className="w-px h-6 bg-stone-200 mx-1 shrink-0" aria-hidden="true" />
+                {STAGE_STATUS_FILTERS.map((st) => (
+                  <button
+                    key={st.id}
+                    onClick={() => handleFilterChange(st.id)}
+                    aria-pressed={statusFilter === st.id}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                      statusFilter === st.id
+                        ? 'bg-amber-600 text-white shadow-sm'
+                        : 'bg-amber-50/70 text-amber-800 hover:bg-amber-100 border border-amber-200/70'
+                    }`}
+                  >
+                    <span>{st.label}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
+                        statusFilter === st.id ? 'bg-white/20 text-white' : 'bg-amber-200/70 text-amber-900'
+                      }`}
+                    >
+                      {statusCounts[st.id] ?? 0}
+                    </span>
+                  </button>
+                ))}
+              </>
+            )}
 
             <span className="w-px h-6 bg-stone-200 mx-1 shrink-0" aria-hidden="true" />
 
@@ -470,6 +597,28 @@ ${destAddr}`
             )}
           </div>
         </div>
+
+        {/* Order type filter bar */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-2 border-t border-stone-100">
+          <span className="text-[11px] font-bold text-stone-500 mr-1 flex items-center gap-1 shrink-0">
+            <i className="fa-solid fa-bag-shopping text-stone-400" aria-hidden="true"></i>
+            Tipe:
+          </span>
+          {ORDER_TYPE_FILTERS.map((ot) => (
+            <button
+              key={ot.id}
+              onClick={() => handleOrderTypeFilterChange(ot.id)}
+              aria-pressed={orderTypeFilter === ot.id}
+              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                orderTypeFilter === ot.id
+                  ? 'bg-violet-600 text-white shadow-sm'
+                  : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/60'
+              }`}
+            >
+              {ot.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {statusFilter === 'cancelled' && (
@@ -489,8 +638,8 @@ ${destAddr}`
           <i className="fa-solid fa-inbox text-4xl text-stone-300 mb-3" aria-hidden="true"></i>
           <h3 className="font-bold text-stone-800 text-sm">Tidak ada pesanan ditemukan</h3>
           <p className="text-xs text-stone-500 mt-1">
-            {searchQuery || statusFilter !== 'all' || timeFilter !== 'all'
-              ? 'Coba ubah filter waktu, status, atau kata kunci pencarian.'
+            {searchQuery || statusFilter !== 'all' || timeFilter !== 'all' || orderTypeFilter !== 'all'
+              ? 'Coba ubah filter waktu, status, tipe, atau kata kunci pencarian.'
               : 'Pesanan yang masuk akan muncul di sini secara otomatis.'}
           </p>
         </div>
