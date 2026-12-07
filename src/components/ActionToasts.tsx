@@ -32,7 +32,7 @@ export const ActionToasts: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-5 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-80 space-y-2 pointer-events-none"
+      className="fixed top-5 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-80 space-y-2 pointer-events-none"
       role="region"
       aria-label="Notifikasi aksi"
     >
