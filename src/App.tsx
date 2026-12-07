@@ -2,9 +2,11 @@ import React from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { ToastProvider } from './context/ToastContext'
 import { NotificationProvider } from './context/NotificationContext'
 import { AdminWebSocketProvider } from './context/AdminWebSocketContext'
 import { AdminLayout } from './components/AdminLayout'
+import { ActionToasts } from './components/ActionToasts'
 import { ErrorBoundary } from './components/ErrorBoundary'
 
 import { LoginPage } from './pages/LoginPage'
@@ -70,13 +72,16 @@ const AppRoutes: React.FC = () => {
 
 export const App: React.FC = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <BrowserRouter>
-        <ErrorBoundary>
-          <AppRoutes />
-        </ErrorBoundary>
-      </BrowserRouter>
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <ErrorBoundary>
+            <AppRoutes />
+            <ActionToasts />
+          </ErrorBoundary>
+        </BrowserRouter>
+      </AuthProvider>
+    </ToastProvider>
   </QueryClientProvider>
 )
 

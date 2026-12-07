@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { adminApi, errorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 import type { BranchSettings, DayHours } from '../types'
 import { BranchProfileForm } from '../components/BranchProfileForm'
 import { ChangePasswordSection } from '../components/ChangePasswordSection'
@@ -13,6 +14,7 @@ type TabKey = 'outlet' | 'branch_accounts' | 'security'
 
 export const SettingsPage: React.FC = () => {
   const { activeBranchId, activeBranch, isOwner } = useAuth()
+  const { toast } = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const tabParam = searchParams.get('tab') as TabKey | null
@@ -122,12 +124,13 @@ export const SettingsPage: React.FC = () => {
     return null
   }
 
-  const saveOutletDetails = async (): Promise<boolean> => {
+  const saveOutletDetails = async (options?: { silent?: boolean }): Promise<boolean> => {
     if (!settings || !activeBranchId) return false
 
     const problem = validate(settings)
     if (problem) {
       setError(problem)
+      if (!options?.silent) toast.error(problem)
       return false
     }
 
@@ -144,9 +147,14 @@ export const SettingsPage: React.FC = () => {
       })
       setSaved(true)
       window.setTimeout(() => setSaved(false), 2500)
+      if (!options?.silent) {
+        toast.success('Pengaturan outlet berhasil diperbarui.')
+      }
       return true
     } catch (err) {
-      setError(errorMessage(err, 'Gagal menyimpan pengaturan.'))
+      const msg = errorMessage(err, 'Gagal menyimpan pengaturan.')
+      setError(msg)
+      if (!options?.silent) toast.error(msg)
       return false
     } finally {
       setSaving(false)
@@ -166,8 +174,11 @@ export const SettingsPage: React.FC = () => {
     try {
       await adminApi.toggleBranchStatus(activeBranchId, next)
       setBranchOpen(next)
+      toast.success(next ? 'Outlet berhasil ditandai buka.' : 'Outlet berhasil ditandai tutup.')
     } catch (err) {
-      setError(errorMessage(err, 'Gagal mengubah status outlet.'))
+      const msg = errorMessage(err, 'Gagal mengubah status outlet.')
+      setError(msg)
+      toast.error(msg)
     } finally {
       setTogglingOpen(false)
     }

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { adminApi, errorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
 import type { Branch, GeocodeResult } from '../types'
 
 const SEARCH_DEBOUNCE_MS = 450
@@ -14,7 +15,7 @@ interface Props {
   onWhatsappChange: (value: string) => void
   onDescriptionChange: (value: string) => void
   onHalalCertificateIdChange: (value: string) => void
-  onSaveOutletDetails: () => Promise<boolean>
+  onSaveOutletDetails: (options?: { silent?: boolean }) => Promise<boolean>
   outletDetailsSaving: boolean
 }
 
@@ -34,6 +35,7 @@ export const BranchProfileForm: React.FC<Props> = ({
   outletDetailsSaving,
 }) => {
   const { refreshBranches } = useAuth()
+  const { toast } = useToast()
 
   const [name, setName] = useState(branch.name)
   const [address, setAddress] = useState(branch.address)
@@ -103,15 +105,21 @@ export const BranchProfileForm: React.FC<Props> = ({
 
   const handleSave = async () => {
     if (!name.trim()) {
-      setError('Nama outlet wajib diisi.')
+      const msg = 'Nama outlet wajib diisi.'
+      setError(msg)
+      toast.error(msg)
       return
     }
     if (!address.trim()) {
-      setError('Alamat outlet wajib diisi.')
+      const msg = 'Alamat outlet wajib diisi.'
+      setError(msg)
+      toast.error(msg)
       return
     }
     if (coords.lat === 0 && coords.lon === 0) {
-      setError('Cari alamat di atas untuk menentukan koordinat outlet.')
+      const msg = 'Cari alamat di atas untuk menentukan koordinat outlet.'
+      setError(msg)
+      toast.error(msg)
       return
     }
 
@@ -128,14 +136,19 @@ export const BranchProfileForm: React.FC<Props> = ({
         longitude: coords.lon,
       })
       await refreshBranches()
-      if (!(await onSaveOutletDetails())) {
-        setError('Profil outlet tersimpan, tetapi detail publik belum dapat disimpan. Silakan coba lagi.')
+      if (!(await onSaveOutletDetails({ silent: true }))) {
+        const msg = 'Profil outlet tersimpan, tetapi detail publik belum dapat disimpan. Silakan coba lagi.'
+        setError(msg)
+        toast.error(msg)
         return
       }
       setSaved(true)
+      toast.success('Profil outlet berhasil diperbarui.')
       window.setTimeout(() => setSaved(false), 2500)
     } catch (err) {
-      setError(errorMessage(err, 'Gagal menyimpan profil outlet.'))
+      const msg = errorMessage(err, 'Gagal menyimpan profil outlet.')
+      setError(msg)
+      toast.error(msg)
     } finally {
       setSaving(false)
     }
