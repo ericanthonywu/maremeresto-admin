@@ -15,7 +15,17 @@ interface NavItem {
 }
 
 export const AdminLayout: React.FC = () => {
-  const { user, logout, isOwner, branches, activeBranchId, setActiveBranchId, activeBranch } = useAuth()
+  const {
+    user,
+    logout,
+    isOwner,
+    branches,
+    activeBranchId,
+    setActiveBranchId,
+    activeBranch,
+    dashboardScope,
+    setDashboardScope,
+  } = useAuth()
   const { isConnected } = useAdminWebSocket()
   const { unreadCount, setUnreadCount, desktopPermission, requestDesktopPermission, testAlert } = useNotifications()
   const location = useLocation()
@@ -130,23 +140,39 @@ export const AdminLayout: React.FC = () => {
           </div>
         </div>
 
-        {/* Outlet switcher. The owner can genuinely change outlet now; every
-            request carries the chosen branch_id instead of defaulting to a
-            hardcoded UUID on the server. */}
+        {/* Outlet switcher. On Dashboard, the owner can switch directly between
+            whole-network view and any specific outlet without conflicting headers. */}
         {isOwner && branches.length > 0 && (
           <div className="px-6 py-4 border-b border-stone-800 space-y-1.5">
             <label
               htmlFor="branch-switcher"
               className="text-[10px] font-bold uppercase tracking-wider text-stone-500"
             >
-              Outlet aktif
+              {location.pathname.startsWith('/dashboard') ? 'Cakupan dashboard' : 'Outlet aktif'}
             </label>
             <select
               id="branch-switcher"
-              value={activeBranchId ?? ''}
-              onChange={(e) => setActiveBranchId(e.target.value)}
+              value={
+                location.pathname.startsWith('/dashboard') && dashboardScope === 'network'
+                  ? '__network__'
+                  : (activeBranchId ?? '')
+              }
+              onChange={(e) => {
+                const val = e.target.value
+                if (val === '__network__') {
+                  setDashboardScope('network')
+                  return
+                }
+                setActiveBranchId(val)
+                if (location.pathname.startsWith('/dashboard')) {
+                  setDashboardScope('branch')
+                }
+              }}
               className="w-full bg-stone-800 border border-stone-700 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500"
             >
+              {location.pathname.startsWith('/dashboard') && branches.length > 1 && (
+                <option value="__network__">Semua Outlet (Jaringan)</option>
+              )}
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
@@ -240,9 +266,21 @@ export const AdminLayout: React.FC = () => {
               <h2 className="font-bold text-sm text-stone-900 truncate">
                 {activeTitle}
               </h2>
-              {activeBranch && (
-                <p className="text-[11px] text-stone-500 truncate">{activeBranch.name}</p>
-              )}
+              {isOwner && location.pathname.startsWith('/dashboard') && dashboardScope === 'network' ? (
+                <p className="text-[11px] text-stone-500 truncate">
+                  Seluruh jaringan ({branches.length} outlet)
+                </p>
+              ) : activeBranch ? (
+                <p className="text-[11px] text-stone-500 truncate flex items-center gap-1.5">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      activeBranch.is_open_now ? 'bg-emerald-500' : 'bg-red-400'
+                    }`}
+                    aria-hidden="true"
+                  ></span>
+                  <span className="truncate">{activeBranch.name}</span>
+                </p>
+              ) : null}
             </div>
           </div>
 

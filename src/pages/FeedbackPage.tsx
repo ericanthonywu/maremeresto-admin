@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { adminApi, errorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
@@ -17,6 +17,13 @@ export const FeedbackPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [page, setPage] = useState<number>(1)
   const limit = 10
+
+  useEffect(() => {
+    if (activeBranchId) {
+      setSelectedBranch(activeBranchId)
+      setPage(1)
+    }
+  }, [activeBranchId])
 
   // Modal detail state
   const [detailItem, setDetailItem] = useState<OrderFeedbackAdminItem | null>(null)

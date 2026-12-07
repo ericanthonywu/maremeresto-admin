@@ -8,6 +8,7 @@ import type {
   Category,
   CategoryInput,
   ChangePasswordInput,
+  DashboardPeriod,
   DashboardStats,
   FeedbackAISummaryResponse,
   FeedbackAnalytics,
@@ -358,15 +359,18 @@ export const adminApi = {
   },
 
   // ---- Dashboard --------------------------------------------------------
-  getBranchDashboard: async (branchId: string): Promise<DashboardStats> => {
-    const res = await api.get('/admin/dashboard', { params: { branch_id: branchId } })
+  getBranchDashboard: async (branchId: string, period: DashboardPeriod = 'today'): Promise<DashboardStats> => {
+    const res = await api.get('/admin/dashboard', { params: { branch_id: branchId, period } })
     return res.data.data
   },
 
   /** Network-wide, or one outlet when branchId is given. */
-  getOwnerDashboard: async (branchId?: string): Promise<DashboardStats> => {
+  getOwnerDashboard: async (branchId?: string, period: DashboardPeriod = 'today'): Promise<DashboardStats> => {
     const res = await api.get('/owner/dashboard', {
-      params: branchId ? { branch_id: branchId } : undefined,
+      params: {
+        ...(branchId ? { branch_id: branchId } : {}),
+        period,
+      },
     })
     return res.data.data
   },
@@ -402,8 +406,13 @@ export const adminApi = {
     return res.data.data
   },
 
-  getTrafficAnalytics: async (days = 30): Promise<TrafficAnalytics> => {
-    const res = await api.get('/admin/analytics/traffic', { params: { days } })
+  getTrafficAnalytics: async (days = 30, branchId?: string): Promise<TrafficAnalytics> => {
+    const res = await api.get('/admin/analytics/traffic', {
+      params: {
+        days,
+        ...(branchId ? { branch_id: branchId } : {}),
+      },
+    })
     return res.data.data
   },
 }
@@ -426,6 +435,9 @@ export interface TrafficDailyPoint {
 
 export interface TrafficAnalytics {
   days: number
+  branch_scoped: boolean
+  branch_name?: string
+  branch_slug?: string
   total_visits: number
   unique_visitors: number
   qr_visits: number

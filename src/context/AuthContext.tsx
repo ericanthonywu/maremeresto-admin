@@ -23,6 +23,9 @@ interface AuthContextType {
   activeBranchId: string | null
   setActiveBranchId: (id: string) => void
   activeBranch: Branch | null
+  /** Owner dashboard view mode: whole network vs active single outlet. */
+  dashboardScope: 'network' | 'branch'
+  setDashboardScope: (scope: 'network' | 'branch') => void
   /** Re-fetches branches after an admin edits an outlet's profile (name/address/phone). */
   refreshBranches: () => Promise<void>
 }
@@ -30,6 +33,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 const ACTIVE_BRANCH_KEY = 'olga_admin_active_branch'
+const DASHBOARD_SCOPE_KEY = 'olga_admin_dashboard_scope'
 
 function readStoredUser(): User | null {
   try {
@@ -45,6 +49,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [initializing, setInitializing] = useState(true)
   const [branches, setBranches] = useState<Branch[]>([])
   const [activeBranchId, setActiveBranchIdState] = useState<string | null>(null)
+  const [dashboardScope, setDashboardScopeState] = useState<'network' | 'branch'>(() => {
+    const u = readStoredUser()
+    if (u?.role !== 'owner') return 'branch'
+    const saved = localStorage.getItem(DASHBOARD_SCOPE_KEY)
+    return saved === 'branch' ? 'branch' : 'network'
+  })
 
   // Validate the session cookie on boot. A cached user object alone is not proof
   // of a live session, so the app used to render the dashboard for an expired
@@ -101,12 +111,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = useCallback(async (identifier: string, password: string) => {
     const res = await adminApi.login(identifier, password)
     setUser(res.user)
+    setDashboardScopeState(res.user.role === 'owner' ? 'network' : 'branch')
   }, [])
 
   const logout = useCallback(() => {
     adminApi.logout()
     setUser(null)
     localStorage.removeItem(ACTIVE_BRANCH_KEY)
+    localStorage.removeItem(DASHBOARD_SCOPE_KEY)
     safeAssign('/login')
   }, [])
 
@@ -120,6 +132,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [user?.role]
   )
 
+  const setDashboardScope = useCallback(
+    (scope: 'network' | 'branch') => {
+      if (user?.role !== 'owner') return
+      localStorage.setItem(DASHBOARD_SCOPE_KEY, scope)
+      setDashboardScopeState(scope)
+    },
+    [user?.role]
+  )
+
+  useEffect(() => {
+    if (user && user.role !== 'owner') {
+      setDashboardScopeState('branch')
+    }
+  }, [user])
+
   const branchesMap = useMemo(
     () => new Map(branches.map((b) => [b.id, b])),
     [branches]
@@ -129,6 +156,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     () => (activeBranchId ? branchesMap.get(activeBranchId) ?? null : null),
     [branchesMap, activeBranchId]
   )
+
+  const effectiveDashboardScope: 'network' | 'branch' =
+    user?.role === 'owner' ? dashboardScope : 'branch'
 
   const value = useMemo(
     () => ({
@@ -142,9 +172,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       activeBranchId,
       setActiveBranchId,
       activeBranch,
+      dashboardScope: effectiveDashboardScope,
+      setDashboardScope,
       refreshBranches: loadBranches,
     }),
-    [user, initializing, login, logout, branches, activeBranchId, setActiveBranchId, activeBranch, loadBranches]
+    [user, initializing, login, logout, branches, activeBranchId, setActiveBranchId, activeBranch, effectiveDashboardScope, setDashboardScope, loadBranches]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

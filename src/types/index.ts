@@ -213,30 +213,103 @@ export interface OperatingHours {
   [day: string]: DayHours | undefined
 }
 
+export type DashboardPeriod = 'today' | 'yesterday' | '7d' | '30d' | 'month'
+
 export interface HourlySalesPoint {
   hour: string
   orders: number
   revenue: number
+  net_sales?: number
+}
+
+export interface SalesSeriesPoint {
+  label: string
+  key: string
+  orders: number
+  revenue: number
+  net_sales: number
+}
+
+export interface OrderTypeStat {
+  orders: number
+  revenue: number
+  net_sales: number
+}
+
+export interface OrderTypeBreakdown {
+  delivery: OrderTypeStat
+  pickup: OrderTypeStat
+  scheduled: OrderTypeStat
+  scheduled_today: number
+  scheduled_tomorrow: number
+  scheduled_upcoming: number
+}
+
+export interface TopMenuItemStat {
+  item_name: string
+  quantity: number
+  revenue: number
+  orders_count: number
+}
+
+export interface DashboardRecentOrder {
+  id: string
+  order_number: string
+  branch_id: string
+  branch_name: string
+  customer_name: string
+  order_type: 'delivery' | 'pickup' | 'scheduled' | string
+  status: OrderStatus
+  grand_total: number
+  scheduled_at?: string
+  created_at: string
 }
 
 export interface BranchSalesPoint {
   branch_id: string
   branch_name: string
+  branch_slug: string
+  is_open: boolean
+  is_open_now: boolean
+  today_hours?: string
   orders: number
   revenue: number
+  net_sales: number
+  avg_order: number
+  pending_orders: number
+  cancelled_orders: number
+  unavailable_menu_count: number
 }
 
 export interface DashboardStats {
+  period: DashboardPeriod
+  granularity: 'hourly' | 'daily'
+  comparison_label: string
+  from: string
+  to: string
   total_orders: number
   total_revenue: number
+  net_sales: number
+  delivery_fee_total: number
+  service_fee_total: number
+  discount_total: number
   avg_order: number
+  avg_net_order: number
   pending_orders: number
+  unpaid_orders: number
   completed_orders: number
   cancelled_orders: number
-  /** null when there is no comparable previous day, rather than a fake figure. */
+  refunded_orders: number
+  unavailable_menu_count: number
+  /** null when there is no comparable previous period, rather than a fake figure. */
   orders_delta_pct: number | null
   revenue_delta_pct: number | null
+  net_sales_delta_pct: number | null
   hourly: HourlySalesPoint[]
+  series: SalesSeriesPoint[]
+  order_types: OrderTypeBreakdown
+  top_items: TopMenuItemStat[]
+  recent_orders: DashboardRecentOrder[]
   branches?: BranchSalesPoint[]
 }
 

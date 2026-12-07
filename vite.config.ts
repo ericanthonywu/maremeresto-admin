@@ -9,6 +9,17 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('@amcharts/amcharts5')) {
+              return 'amcharts'
+            }
+          },
+        },
+      },
+    },
     server: {
       port: 5174,
       proxy: {

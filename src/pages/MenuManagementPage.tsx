@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { adminApi, errorMessage, formatRupiah } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { MenuItemFormModal } from '../components/MenuItemFormModal'
@@ -17,9 +18,17 @@ export const MenuManagementPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
+  const [searchParams] = useSearchParams()
+  const initialAvailability = searchParams.get('availability')
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
-  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all')
+  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>(
+    initialAvailability === 'available' ||
+      initialAvailability === 'unavailable' ||
+      initialAvailability === 'best_seller'
+      ? initialAvailability
+      : 'all'
+  )
 
   const [formOpen, setFormOpen] = useState(false)
   const [categoryModalOpen, setCategoryModalOpen] = useState(false)
