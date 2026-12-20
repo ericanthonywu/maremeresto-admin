@@ -19,7 +19,7 @@ export const STATUS_LABELS: Record<OrderStatus, { label: string; bg: string; tex
   on_the_way: { label: 'Dalam Pengiriman', bg: 'bg-emerald-100', text: 'text-emerald-800' },
   picked_up: { label: 'Dalam Pengiriman', bg: 'bg-emerald-100', text: 'text-emerald-800' },
   delivered: { label: 'Terkirim', bg: 'bg-emerald-100', text: 'text-emerald-800' },
-  completed: { label: 'Sedang diantar', bg: 'bg-emerald-100', text: 'text-emerald-800' },
+  completed: { label: 'Sudah diserahkan ke kurir', bg: 'bg-emerald-100', text: 'text-emerald-800' },
   rejected: { label: 'Ditolak', bg: 'bg-red-100', text: 'text-red-800' },
   cancelled: { label: 'Dibatalkan', bg: 'bg-red-50', text: 'text-red-600' },
   refunded: { label: 'Direfund', bg: 'bg-purple-100', text: 'text-purple-800' },
@@ -49,7 +49,7 @@ export function statusBadgeFor(order: Order, biteshipEnabled = false): { label: 
       return { label: 'Belum Panggil Kurir', bg: 'bg-amber-100', text: 'text-amber-800' }
     }
     if (order.status === 'completed') {
-      return { label: 'Selesai', bg: 'bg-emerald-100', text: 'text-emerald-800' }
+      return { label: 'Sudah diserahkan ke kurir', bg: 'bg-emerald-100', text: 'text-emerald-800' }
     }
   } else if (order.biteship_status && order.status !== 'rejected' && order.status !== 'cancelled' && order.status !== 'refunded') {
     const info = biteshipStatusInfo(order.biteship_status)
@@ -58,11 +58,11 @@ export function statusBadgeFor(order: Order, biteshipEnabled = false): { label: 
   return STATUS_LABELS[order.status] ?? STATUS_LABELS.pending
 }
 
-export function nextActionLabelFor(order: Order, next: OrderStatus, biteshipEnabled = false): string {
+export function nextActionLabelFor(order: Order, next: OrderStatus, _biteshipEnabled = false): string {
   if (next === 'accepted') return '→ Terima'
   if (next === 'completed') {
     if (order.order_type === 'pickup') return '→ Sudah diambil'
-    return biteshipEnabled ? '→ Selesai' : '→ Sedang diantar'
+    return '→ Sudah diserahkan ke kurir'
   }
   return `→ ${STATUS_LABELS[next]?.label ?? next}`
 }
@@ -387,7 +387,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
               <button
                 onClick={() => onAdvanceStatus(order)}
                 disabled={isBusy}
-                title={order.order_type === 'pickup' ? 'Tandai pesanan sudah diambil pelanggan' : 'Tandai pesanan sedang diantar'}
+                title={order.order_type === 'pickup' ? 'Tandai pesanan sudah diambil pelanggan' : 'Tandai pesanan sudah diserahkan ke kurir'}
                 className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-[10px] font-bold shadow-sm transition-all active:scale-95 whitespace-nowrap"
               >
                 {isBusy ? '...' : nextActionLabelFor(order, next, biteshipEnabled)}
