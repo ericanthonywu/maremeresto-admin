@@ -59,6 +59,16 @@ function formatErrorMessage(err: unknown): { message: string; stack?: string } {
   }
 }
 
+const IGNORED_EXTERNAL_SCHEMES = ['iabjs://']
+
+function isIgnoredExternalError(message: string, stack?: string, filename?: string): boolean {
+  const source = `${filename ?? ''}\n${stack ?? ''}`
+  if (IGNORED_EXTERNAL_SCHEMES.some((scheme) => source.includes(scheme))) {
+    return true
+  }
+  return message.includes('Error invoking postMessage: Java object is gone')
+}
+
 export function reportClientLog(payload: ClientLogPayload): void {
   try {
     if (typeof window === 'undefined') return
@@ -67,6 +77,11 @@ export function reportClientLog(payload: ClientLogPayload): void {
 
     // Never recurse on the telemetry endpoint itself.
     if (payload.endpoint?.includes('/client-logs') || message.includes('/client-logs')) {
+      return
+    }
+
+    // Drop known third-party WebView injected script noise (e.g. Instagram iabjs://).
+    if (isIgnoredExternalError(message, payload.stack)) {
       return
     }
 
@@ -142,6 +157,7 @@ export function installGlobalErrorHandlers(): void {
     const isOpaqueThirdParty = msg === 'Script error.' && !event.filename
     const details = event.error ? formatErrorMessage(event.error) : { message: msg || 'Uncaught window error' }
     const loc = event.filename ? `${event.filename}:${event.lineno}:${event.colno}` : undefined
+    if (isIgnoredExternalError(details.message, details.stack || loc, event.filename)) return
 
     reportClientLog({
       level: isOpaqueThirdParty ? 'warn' : 'error',
