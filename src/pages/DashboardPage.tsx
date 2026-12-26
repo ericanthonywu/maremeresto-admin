@@ -121,7 +121,7 @@ const DeltaBadge: React.FC<{ value: number | null; label?: string }> = ({
 }) => {
   if (value === null || !Number.isFinite(value)) {
     return (
-      <span className="text-[10px] text-stone-400 font-medium inline-block mt-2">
+      <span className="text-[10px] text-stone-500 font-medium inline-block mt-2">
         Belum ada pembanding
       </span>
     )
@@ -421,7 +421,7 @@ export const DashboardPage: React.FC = () => {
             {lastUpdated && (
               <>
                 <span className="text-stone-300">·</span>
-                <span className="text-[11px] text-stone-400">
+                <span className="text-[11px] text-stone-500">
                   Diperbarui {formatClockWIB(lastUpdated)} WIB
                 </span>
               </>
@@ -436,7 +436,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => setDashboardScope('network')}
                 aria-pressed={dashboardScope === 'network'}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
                   dashboardScope === 'network'
                     ? 'bg-stone-900 text-white shadow-sm'
                     : 'text-stone-600 hover:bg-stone-100'
@@ -448,7 +448,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => setDashboardScope('branch')}
                 aria-pressed={dashboardScope === 'branch'}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
                   dashboardScope === 'branch'
                     ? 'bg-stone-900 text-white shadow-sm'
                     : 'text-stone-600 hover:bg-stone-100'
@@ -471,7 +471,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => setPeriod(opt.id)}
                 aria-pressed={period === opt.id}
-                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                   period === opt.id
                     ? 'bg-brand-600 text-white shadow-sm'
                     : 'text-stone-600 hover:bg-stone-100'
@@ -568,7 +568,7 @@ export const DashboardPage: React.FC = () => {
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* 1. Paid Orders */}
-        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:shadow-md transition-colors">
           <div className="flex items-center justify-between mb-3 gap-2">
             <span className="text-[11px] text-stone-500 font-bold uppercase tracking-wider">
               Pesanan Lunas · {activePeriodMeta.short}
@@ -580,7 +580,7 @@ export const DashboardPage: React.FC = () => {
               <i className="fa-solid fa-receipt text-sm"></i>
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-mono">
+          <div className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-mono tabular-nums">
             {loading ? '—' : stats?.total_orders ?? 0}
           </div>
           {!loading && (
@@ -597,7 +597,7 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 )}
                 {(stats?.cancelled_orders ?? 0) > 0 && (
-                  <span className="text-stone-400">· {stats?.cancelled_orders} batal</span>
+                  <span className="text-stone-500">· {stats?.cancelled_orders} batal</span>
                 )}
                 {(stats?.refunded_orders ?? 0) > 0 && (
                   <span className="text-purple-600">· {stats?.refunded_orders} refund</span>
@@ -608,7 +608,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 2. Gross Revenue + Net Sales breakdown */}
-        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:shadow-md transition-colors">
           <div className="flex items-center justify-between mb-3 gap-2">
             <span className="text-[11px] text-stone-500 font-bold uppercase tracking-wider">
               Omzet (Gross) · {activePeriodMeta.short}
@@ -620,7 +620,7 @@ export const DashboardPage: React.FC = () => {
               <i className="fa-solid fa-coins text-sm"></i>
             </div>
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-stone-900 break-all font-mono">
+          <div className="text-xl sm:text-2xl font-extrabold text-stone-900 break-all font-mono tabular-nums">
             {loading ? '—' : formatRupiah(stats?.total_revenue ?? 0)}
           </div>
           {!loading && (
@@ -639,7 +639,7 @@ export const DashboardPage: React.FC = () => {
                 {((stats?.delivery_fee_total ?? 0) > 0 ||
                   (stats?.service_fee_total ?? 0) > 0 ||
                   (stats?.discount_total ?? 0) > 0) && (
-                  <div className="text-[10px] text-stone-400 truncate">
+                  <div className="text-[10px] text-stone-500 truncate">
                     Ongkir {formatRupiah(stats?.delivery_fee_total ?? 0)}
                     {(stats?.service_fee_total ?? 0) > 0
                       ? ` · Layanan ${formatRupiah(stats?.service_fee_total ?? 0)}`
@@ -655,7 +655,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 3. Average Order Value */}
-        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:shadow-md transition-colors">
           <div className="flex items-center justify-between mb-3 gap-2">
             <span className="text-[11px] text-stone-500 font-bold uppercase tracking-wider">
               Rata-Rata / Pesanan
@@ -667,7 +667,7 @@ export const DashboardPage: React.FC = () => {
               <i className="fa-solid fa-chart-simple text-sm"></i>
             </div>
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-stone-900 break-all font-mono">
+          <div className="text-xl sm:text-2xl font-extrabold text-stone-900 break-all font-mono tabular-nums">
             {loading ? '—' : formatRupiah(stats?.avg_order ?? 0)}
           </div>
           {!loading && (
@@ -687,12 +687,12 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 4. Live Active Queue */}
-        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:border-brand-300 hover:shadow-md transition-all flex flex-col justify-between">
+        <div className="bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm hover:border-brand-300 hover:shadow-md transition-colors flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3 gap-2">
               <span className="text-[11px] text-stone-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
                 <span>Antrean Aktif</span>
-                <span className="px-1.5 py-0.5 rounded bg-stone-100 text-[9px] font-bold text-stone-500">
+                <span className="px-1.5 py-0.5 rounded bg-stone-100 text-[10px] font-bold text-stone-500">
                   LIVE
                 </span>
               </span>
@@ -709,7 +709,7 @@ export const DashboardPage: React.FC = () => {
             </div>
             <Link
               to={`/orders?status=active&time=all${scopeQuery}`}
-              className="inline-block text-2xl sm:text-3xl font-extrabold text-stone-900 hover:text-brand-700 font-mono transition-colors"
+              className="inline-block text-2xl sm:text-3xl font-extrabold text-stone-900 hover:text-brand-700 font-mono tabular-nums transition-colors"
             >
               {loading ? '—' : stats?.pending_orders ?? 0}
             </Link>
@@ -734,7 +734,7 @@ export const DashboardPage: React.FC = () => {
                   ))}
               </div>
             ) : (
-              <p className="text-[10px] text-stone-400 mt-1.5">
+              <p className="text-[10px] text-stone-500 mt-1.5">
                 Lunas menunggu diproses, disiapkan, atau diantar
               </p>
             )}
@@ -784,7 +784,7 @@ export const DashboardPage: React.FC = () => {
                   type="button"
                   onClick={() => setSalesMetric('revenue')}
                   aria-pressed={salesMetric === 'revenue'}
-                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${
                     salesMetric === 'revenue'
                       ? 'bg-white text-stone-900 shadow-sm'
                       : 'text-stone-500 hover:text-stone-800'
@@ -796,7 +796,7 @@ export const DashboardPage: React.FC = () => {
                   type="button"
                   onClick={() => setSalesMetric('net_sales')}
                   aria-pressed={salesMetric === 'net_sales'}
-                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${
                     salesMetric === 'net_sales'
                       ? 'bg-white text-stone-900 shadow-sm'
                       : 'text-stone-500 hover:text-stone-800'
@@ -908,11 +908,11 @@ export const DashboardPage: React.FC = () => {
                             <div className="font-bold text-stone-900 flex items-center gap-1.5">
                               <span>{b.branch_name}</span>
                               <i
-                                className="fa-solid fa-chevron-right text-[9px] text-stone-400"
+                                className="fa-solid fa-chevron-right text-[9px] text-stone-500"
                                 aria-hidden="true"
                               ></i>
                             </div>
-                            <div className="text-[10px] text-stone-400">
+                            <div className="text-[10px] text-stone-500">
                               {b.is_open_now ? 'Buka' : 'Tutup'}
                               {b.today_hours ? ` · ${b.today_hours}` : ''}
                             </div>
@@ -936,7 +936,7 @@ export const DashboardPage: React.FC = () => {
                       <td className="py-3 px-2 text-right font-mono">
                         <div className="font-bold text-stone-800">{b.orders}</div>
                         {b.cancelled_orders > 0 && (
-                          <div className="text-[10px] text-stone-400">{b.cancelled_orders} batal</div>
+                          <div className="text-[10px] text-stone-500">{b.cancelled_orders} batal</div>
                         )}
                       </td>
                       <td
@@ -1019,8 +1019,8 @@ export const DashboardPage: React.FC = () => {
               ))}
             </div>
           ) : (stats?.top_items?.length ?? 0) === 0 ? (
-            <div className="h-44 flex flex-col items-center justify-center text-stone-400 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
-              <i className="fa-solid fa-mug-hot text-2xl mb-2 opacity-40" aria-hidden="true"></i>
+            <div className="h-44 flex flex-col items-center justify-center text-stone-500 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
+              <i className="fa-solid fa-utensils text-2xl mb-2 opacity-40" aria-hidden="true"></i>
               <span>Belum ada penjualan menu pada periode ini</span>
             </div>
           ) : (
@@ -1057,7 +1057,7 @@ export const DashboardPage: React.FC = () => {
                     </div>
                     <div className="h-1.5 bg-stone-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-brand-500/80 rounded-full transition-all"
+                        className="h-full bg-brand-500/80 rounded-full transition-colors"
                         style={{ width: `${barPct}%` }}
                       />
                     </div>
@@ -1093,7 +1093,7 @@ export const DashboardPage: React.FC = () => {
               ))}
             </div>
           ) : (stats?.recent_orders?.length ?? 0) === 0 ? (
-            <div className="h-44 flex flex-col items-center justify-center text-stone-400 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
+            <div className="h-44 flex flex-col items-center justify-center text-stone-500 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
               <i className="fa-solid fa-receipt text-2xl mb-2 opacity-40" aria-hidden="true"></i>
               <span>Belum ada pesanan lunas tercatat</span>
             </div>
@@ -1126,7 +1126,7 @@ export const DashboardPage: React.FC = () => {
                           {ord.customer_name}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-stone-400 flex-wrap">
+                      <div className="flex items-center gap-1.5 text-[10px] text-stone-500 flex-wrap">
                         {isNetworkView && (
                           <span className="font-semibold text-stone-600">{ord.branch_name} ·</span>
                         )}
@@ -1186,7 +1186,7 @@ export const DashboardPage: React.FC = () => {
                   type="button"
                   onClick={() => setTrafficDays(d)}
                   aria-pressed={trafficDays === d}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors ${
                     trafficDays === d
                       ? 'bg-white text-stone-900 shadow-sm'
                       : 'text-stone-500 hover:text-stone-800'
@@ -1231,10 +1231,10 @@ export const DashboardPage: React.FC = () => {
               <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
                 Total Kunjungan
               </p>
-              <p className="text-xl font-extrabold text-stone-900 font-mono mt-1">
+              <p className="text-xl font-extrabold text-stone-900 font-mono tabular-nums mt-1">
                 {traffic.total_visits}
               </p>
-              <p className="text-[10px] text-stone-400 mt-0.5">
+              <p className="text-[10px] text-stone-500 mt-0.5">
                 {traffic.unique_visitors} pengunjung unik · {overallConversionPct.toFixed(1)}% order
               </p>
             </div>

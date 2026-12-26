@@ -323,7 +323,7 @@ export const MenuManagementPage: React.FC = () => {
               {activeBranch?.name} · {items.length} item
               {unavailableCount > 0 && ` · ${unavailableCount} habis`}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-stone-400 bg-stone-100 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[11px] text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">
               {reorderingMenu ? (
                 <>
                   <i className="fa-solid fa-circle-notch fa-spin text-brand-600" aria-hidden="true"></i>
@@ -331,7 +331,7 @@ export const MenuManagementPage: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <i className="fa-solid fa-grip-vertical text-stone-400" aria-hidden="true"></i>
+                  <i className="fa-solid fa-grip-vertical text-stone-500" aria-hidden="true"></i>
                   <span>Drag & drop kartu untuk ubah urutan tampil</span>
                 </>
               )}
@@ -342,14 +342,14 @@ export const MenuManagementPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setBulkModalOpen(true)}
-            className="px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-2 transition-all active:scale-95"
+            className="px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-2 transition-colors active:scale-95"
           >
             <i className="fa-solid fa-table-list text-brand-600" aria-hidden="true"></i>
             <span>Tambah bulk</span>
           </button>
           <button
             onClick={() => setCategoryModalOpen(true)}
-            className="px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-2 transition-all active:scale-95"
+            className="px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-2 transition-colors active:scale-95"
           >
             <i className="fa-solid fa-tags text-brand-600" aria-hidden="true"></i>
             <span>Kelola Kategori</span>
@@ -357,7 +357,7 @@ export const MenuManagementPage: React.FC = () => {
 
           <button
             onClick={openCreate}
-            className="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl text-xs font-bold shadow-md flex items-center gap-2 transition-all active:scale-95"
+            className="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl text-xs font-bold shadow-md flex items-center gap-2 transition-colors active:scale-95"
           >
             <i className="fa-solid fa-plus" aria-hidden="true"></i>
             <span>Tambah menu</span>
@@ -397,16 +397,18 @@ export const MenuManagementPage: React.FC = () => {
             Cari menu
           </label>
           <i
-            className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+            className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
             aria-hidden="true"
           ></i>
           <input
             id="menu-admin-search"
             type="search"
+            inputMode="search"
+            autoComplete="off"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama, deskripsi, atau label..."
-            className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:border-brand-500 focus:bg-white transition-all"
+            className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
           />
         </div>
 
@@ -414,7 +416,7 @@ export const MenuManagementPage: React.FC = () => {
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           aria-label="Filter kategori"
-          className="px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-brand-500 transition-all cursor-pointer"
+          className="px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-semibold focus:outline-none focus:border-brand-500 transition-colors cursor-pointer"
         >
           <option value="all">Semua kategori ({categories.length})</option>
           {categories.map((c) => (
@@ -438,7 +440,7 @@ export const MenuManagementPage: React.FC = () => {
               key={opt.id}
               type="button"
               onClick={() => setAvailabilityFilter(opt.id)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
                 availabilityFilter === opt.id
                   ? 'bg-white text-stone-900 shadow-sm'
                   : 'text-stone-500 hover:text-stone-800'
@@ -457,7 +459,7 @@ export const MenuManagementPage: React.FC = () => {
         </div>
       ) : items.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center border border-stone-200 shadow-sm space-y-3">
-          <i className="fa-solid fa-mug-hot text-4xl text-stone-300" aria-hidden="true"></i>
+          <i className="fa-solid fa-utensils text-4xl text-stone-300" aria-hidden="true"></i>
           <h3 className="font-bold text-stone-800 text-sm">Outlet ini belum punya menu</h3>
           <p className="text-xs text-stone-500">Tambahkan item pertama agar pelanggan dapat memesan.</p>
           <button
@@ -479,7 +481,7 @@ export const MenuManagementPage: React.FC = () => {
             <section key={catName}>
               <h3 className="font-bold text-sm text-stone-700 mb-3 flex items-center gap-2">
                 <span>{catName}</span>
-                <span className="text-[10px] text-stone-400 bg-stone-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">
                   {catItems.length}
                 </span>
               </h3>
@@ -500,7 +502,7 @@ export const MenuManagementPage: React.FC = () => {
                       onDragLeave={() => handleMenuDragLeave(item.id)}
                       onDrop={(e) => canDrag && handleMenuDrop(e, item)}
                       onDragEnd={handleMenuDragEnd}
-                      className={`bg-white rounded-2xl p-4 border shadow-sm flex items-start gap-2.5 transition-all ${
+                      className={`bg-white rounded-2xl p-4 border shadow-sm flex items-start gap-2.5 transition-colors ${
                         isDragOver
                           ? 'border-brand-500 ring-2 ring-brand-400/50 bg-brand-50/30 scale-[1.01]'
                           : item.is_available
@@ -522,7 +524,7 @@ export const MenuManagementPage: React.FC = () => {
                         className={`w-12 h-12 rounded-xl ${item.icon_bg_class} flex items-center justify-center text-xl text-brand-700 shrink-0 overflow-hidden`}
                       >
                         {item.image_url ? (
-                          <img src={item.image_url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                          <img src={item.image_url} alt="" width={320} height={240} decoding="async" loading="lazy" className="w-full h-full object-cover" />
                         ) : (
                           <i className={`fa-solid ${item.icon}`} aria-hidden="true"></i>
                         )}
@@ -532,24 +534,24 @@ export const MenuManagementPage: React.FC = () => {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h4 className="font-bold text-stone-900 text-xs truncate">{item.name}</h4>
                           {item.is_best_seller && (
-                            <span className="bg-amber-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded uppercase flex items-center gap-1 shadow-sm">
+                            <span className="bg-amber-700 text-white text-[10px] font-black px-1.5 py-0.5 rounded uppercase flex items-center gap-1 shadow-sm">
                               <i className="fa-solid fa-star text-[7px]" aria-hidden="true"></i>
                               <span>Best Seller</span>
                             </span>
                           )}
                           {item.tag && (
-                            <span className="bg-amber-100 text-amber-800 text-[8px] font-extrabold px-1.5 py-0.5 rounded uppercase">
+                            <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase">
                               {item.tag}
                             </span>
                           )}
                         </div>
 
-                        <p className="text-[10px] text-stone-400 line-clamp-2 mt-0.5">
+                        <p className="text-[10px] text-stone-500 line-clamp-2 mt-0.5">
                           {item.description || <span className="italic">Tanpa deskripsi</span>}
                         </p>
 
                         <div className="flex items-center justify-between mt-2 gap-2 flex-wrap">
-                          <span className="font-extrabold text-xs text-brand-700">
+                          <span className="font-extrabold text-xs text-brand-700 tabular-nums">
                             {formatRupiah(item.price)}
                           </span>
 
@@ -560,9 +562,9 @@ export const MenuManagementPage: React.FC = () => {
                               onClick={() => handleToggleBestSeller(item)}
                               disabled={busy}
                               title={item.is_best_seller ? 'Hapus status Best Seller' : 'Tandai sebagai Best Seller'}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-all cursor-pointer ${
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-colors cursor-pointer ${
                                 item.is_best_seller
-                                  ? 'bg-amber-500 text-white border-amber-600 shadow-sm hover:bg-amber-600'
+                                  ? 'bg-amber-700 text-white border-amber-700 shadow-sm hover:bg-amber-800'
                                   : 'bg-stone-50 hover:bg-amber-50 text-stone-600 hover:text-amber-700 border-stone-200 hover:border-amber-200'
                               } ${busy ? 'opacity-50 pointer-events-none' : ''}`}
                             >
@@ -572,7 +574,7 @@ export const MenuManagementPage: React.FC = () => {
 
                             {/* Quick action button / checkbox to hide item if stock is out */}
                             <label
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-all cursor-pointer select-none ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-colors cursor-pointer select-none ${
                                 item.is_available
                                   ? 'bg-stone-50 hover:bg-stone-100 text-stone-700 border-stone-200'
                                   : 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100'
@@ -598,7 +600,7 @@ export const MenuManagementPage: React.FC = () => {
                               disabled={busy}
                               title="Ubah menu"
                               aria-label={`Ubah ${item.name}`}
-                              className="p-1.5 text-stone-400 hover:text-brand-600 disabled:opacity-50 transition-colors"
+                              className="p-1.5 text-stone-500 hover:text-brand-600 disabled:opacity-50 transition-colors"
                             >
                               <i className="fa-solid fa-pen text-[10px]" aria-hidden="true"></i>
                             </button>
@@ -608,7 +610,7 @@ export const MenuManagementPage: React.FC = () => {
                               disabled={busy}
                               title="Hapus menu"
                               aria-label={`Hapus ${item.name}`}
-                              className="p-1.5 text-stone-400 hover:text-red-500 disabled:opacity-50 transition-colors"
+                              className="p-1.5 text-stone-500 hover:text-red-500 disabled:opacity-50 transition-colors"
                             >
                               <i className="fa-solid fa-trash text-[10px]" aria-hidden="true"></i>
                             </button>

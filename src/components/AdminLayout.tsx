@@ -57,11 +57,25 @@ export const AdminLayout: React.FC = () => {
 
   useEffect(() => setMobileMenuOpen(false), [location.pathname])
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [mobileMenuOpen])
+
   const navItems: NavItem[] = [
     { name: 'Dashboard', path: '/dashboard', icon: 'fa-solid fa-chart-line' },
     { name: 'Pesanan', path: '/orders', icon: 'fa-solid fa-receipt', badge: unreadCount },
     { name: 'Rating & Ulasan', path: '/feedback', icon: 'fa-solid fa-star' },
-    { name: 'Kelola Menu', path: '/menu', icon: 'fa-solid fa-mug-hot' },
+    { name: 'Kelola Menu', path: '/menu', icon: 'fa-solid fa-utensils' },
     { name: 'Pengaturan', path: '/settings', icon: 'fa-solid fa-sliders' },
   ]
 
@@ -71,7 +85,7 @@ export const AdminLayout: React.FC = () => {
   )
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+    `flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
       isActive
         ? 'bg-brand-600/90 text-white shadow-md shadow-brand-900/40 ring-1 ring-brand-400/30'
         : 'text-stone-400 hover:bg-stone-800/80 hover:text-stone-100'
@@ -95,6 +109,9 @@ export const AdminLayout: React.FC = () => {
           <img
             src="/logo.png"
             alt="Mareme Group logo"
+            width={1040}
+            height={708}
+            decoding="async"
             className="h-10 w-auto object-contain shrink-0"
           />
           <div className="min-w-0">
@@ -133,7 +150,7 @@ export const AdminLayout: React.FC = () => {
                 className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-red-500'}`}
                 aria-hidden="true"
               ></span>
-              <span className="text-[9px] text-stone-300 font-mono font-bold uppercase">
+              <span className="text-[10px] text-stone-300 font-mono font-bold uppercase">
                 {isConnected ? 'Live' : 'Off'}
               </span>
             </div>
@@ -220,7 +237,7 @@ export const AdminLayout: React.FC = () => {
       <div className="p-4 border-t border-stone-800">
         <button
           onClick={logout}
-          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-300 hover:bg-red-900/40 hover:text-red-200 transition-all"
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-300 hover:bg-red-900/40 hover:text-red-200 transition-colors"
         >
           <i className="fa-solid fa-arrow-right-from-bracket w-4 text-center" aria-hidden="true"></i>
           <span>Keluar</span>
@@ -230,7 +247,13 @@ export const AdminLayout: React.FC = () => {
   )
 
   return (
-    <div className="min-h-screen bg-[#f5f3ef] text-stone-800">
+    <div className="min-h-dvh bg-[#f5f3ef] text-stone-800">
+      <a
+        href="#admin-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-xl focus:font-bold focus:text-xs focus:shadow-lg focus:outline-none"
+      >
+        Langsung ke konten utama
+      </a>
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-64 bg-stone-900 text-white flex-col justify-between shrink-0 fixed inset-y-0 z-30">
         {sidebarContent}
@@ -250,7 +273,7 @@ export const AdminLayout: React.FC = () => {
         </>
       )}
 
-      <div className="lg:ml-64 flex flex-col min-h-screen">
+      <div className="lg:ml-64 flex flex-col min-h-dvh">
         {/* Top bar */}
         <header className="sticky top-0 z-20 bg-white border-b border-stone-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -310,7 +333,7 @@ export const AdminLayout: React.FC = () => {
                   testAlert()
                   await requestDesktopPermission()
                 }}
-                className="px-3 py-1 bg-white text-stone-900 font-bold rounded-xl hover:bg-amber-50 text-xs shadow transition-all active:scale-95"
+                className="px-3 py-1 bg-white text-stone-900 font-bold rounded-xl hover:bg-amber-50 text-xs shadow transition-colors transition-transform active:scale-95"
               >
                 Aktifkan
               </button>
@@ -328,7 +351,7 @@ export const AdminLayout: React.FC = () => {
           </div>
         )}
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main id="admin-main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 outline-none">
           <Outlet />
         </main>
       </div>

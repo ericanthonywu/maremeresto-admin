@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { adminApi, errorMessage, formatRupiah } from '../api/client'
+import { useModalA11y } from '../hooks/useModalA11y'
 import type { Category, MenuItem, MenuItemInput } from '../types'
 
 interface MenuItemFormModalProps {
@@ -49,7 +50,7 @@ function emptyForm(branchId: string, categories: Category[], nextSortOrder = 0):
     name: '',
     description: '',
     price: 0,
-    icon: 'fa-mug-hot',
+    icon: 'fa-bowl-food',
     icon_bg_class: 'bg-amber-50',
     image_url: '',
     tag: '',
@@ -102,23 +103,13 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
     }
   }, [isOpen, item, branchId, categories, nextSortOrder])
 
-  useEffect(() => {
-    if (!isOpen) return
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    dialogRef.current?.focus()
-
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = previous
-    }
-  }, [isOpen, saving, onClose])
+  useModalA11y({
+    isOpen,
+    onClose: saving || uploading ? undefined : onClose,
+    containerRef: dialogRef,
+    closeOnEscape: !saving && !uploading,
+    lockScroll: true,
+  })
 
   const update = useCallback(<K extends keyof MenuItemInput>(key: K, value: MenuItemInput[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -213,7 +204,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
         aria-modal="true"
         aria-labelledby="menu-form-title"
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto outline-none"
+        className="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90dvh] overflow-y-auto outline-none"
       >
         <div className="sticky top-0 bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between gap-3 z-10">
           <h3 id="menu-form-title" className="font-serif font-bold text-lg text-stone-900">
@@ -223,7 +214,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
             onClick={onClose}
             disabled={saving}
             aria-label="Tutup"
-            className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center disabled:opacity-50"
+            className="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center shrink-0 transition-colors disabled:opacity-50"
           >
             <i className="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
@@ -244,7 +235,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                 value={form.name}
                 onChange={(e) => update('name', e.target.value)}
                 placeholder="mis. Es Kopi Susu Gula Aren"
-                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500 focus:bg-white"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white"
               />
             </div>
 
@@ -257,7 +248,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                 required
                 value={form.category_id}
                 onChange={(e) => update('category_id', e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500"
               >
                 <option value="">Pilih kategori</option>
                 {categories.map((c) => (
@@ -281,9 +272,9 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
               value={form.description}
               onChange={(e) => update('description', e.target.value)}
               placeholder="Deskripsi singkat yang dilihat pelanggan"
-              className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500 focus:bg-white"
+              className="w-full px-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white"
             ></textarea>
-            <p className="text-[10px] text-stone-400 mt-1 text-right">
+            <p className="text-[10px] text-stone-500 mt-1 text-right tabular-nums">
               {form.description.length}/500
             </p>
           </div>
@@ -295,21 +286,22 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                 Harga *
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">Rp</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500">Rp</span>
                 <input
                   id="mi-price"
                   type="number"
+                  inputMode="numeric"
                   required
                   min={1000}
                   max={10000000}
                   step={500}
                   value={form.price || ''}
                   onChange={(e) => update('price', Number(e.target.value))}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl font-mono focus:outline-none focus:border-brand-500"
+                  className="w-full pl-9 pr-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl font-mono tabular-nums focus:outline-none focus:border-brand-500"
                 />
               </div>
               {form.price >= 1000 && (
-                <p className="text-[10px] text-stone-500 mt-1">{formatRupiah(form.price)}</p>
+                <p className="text-[10px] text-stone-500 mt-1 tabular-nums">{formatRupiah(form.price)}</p>
               )}
             </div>
 
@@ -324,7 +316,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                 value={form.tag}
                 onChange={(e) => update('tag', e.target.value)}
                 placeholder="Best, Favorit, Baru"
-                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500"
               />
             </div>
           </div>
@@ -337,7 +329,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                 className={`w-20 h-20 rounded-2xl ${form.icon_bg_class} border border-stone-200 flex items-center justify-center overflow-hidden shrink-0`}
               >
                 {form.image_url ? (
-                  <img src={form.image_url} alt="" className="w-full h-full object-cover" />
+                  <img src={form.image_url} alt="" width={160} height={160} decoding="async" className="w-full h-full object-cover" />
                 ) : (
                   <i className={`fa-solid ${form.icon} text-2xl text-brand-700`} aria-hidden="true"></i>
                 )}
@@ -375,7 +367,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                     </button>
                   )}
                 </div>
-                <p className="text-[10px] text-stone-400">
+                <p className="text-[10px] text-stone-500">
                   JPG, PNG atau WebP, maksimal 8 MB. Gambar otomatis dikompresi ke 800px.
                 </p>
               </div>
@@ -385,7 +377,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
           {/* Icon fallback, used when there is no photo */}
           <div>
             <span className="block text-xs font-bold text-stone-700 mb-2">
-              Ikon pengganti {form.image_url && <span className="font-normal text-stone-400">(dipakai bila foto gagal dimuat)</span>}
+              Ikon pengganti {form.image_url && <span className="font-normal text-stone-500">(dipakai bila foto gagal dimuat)</span>}
             </span>
             <div className="grid grid-cols-7 gap-2">
               {ICON_CHOICES.map((choice) => (
@@ -396,7 +388,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                   aria-label={choice.label}
                   aria-pressed={form.icon === choice.icon}
                   onClick={() => update('icon', choice.icon)}
-                  className={`aspect-square rounded-xl flex items-center justify-center text-base transition-all ${
+                  className={`aspect-square rounded-xl flex items-center justify-center text-base transition-colors ${
                     form.icon === choice.icon
                       ? 'bg-brand-600 text-white shadow-md ring-2 ring-brand-300'
                       : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
@@ -418,7 +410,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
                   type="button"
                   aria-pressed={form.icon_bg_class === choice.value}
                   onClick={() => update('icon_bg_class', choice.value)}
-                  className={`px-3 py-2 rounded-xl text-[11px] font-bold border transition-all ${choice.value} ${
+                  className={`px-3 py-2 rounded-xl text-[11px] font-bold border transition-colors ${choice.value} ${
                     form.icon_bg_class === choice.value
                       ? 'border-brand-500 ring-2 ring-brand-300 text-stone-900'
                       : 'border-stone-200 text-stone-600 hover:border-stone-300'
@@ -431,7 +423,7 @@ export const MenuItemFormModal: React.FC<MenuItemFormModalProps> = ({
           </div>
 
           {/* Best Seller Toggle */}
-          <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/90 cursor-pointer transition-all hover:bg-amber-50">
+          <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/90 cursor-pointer transition-colors hover:bg-amber-50">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-bold text-amber-950">
                 <i className="fa-solid fa-star text-amber-500 text-xs" aria-hidden="true"></i>
