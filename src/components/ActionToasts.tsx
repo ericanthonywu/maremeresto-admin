@@ -63,7 +63,7 @@ export const ActionToasts: React.FC = () => {
               type="button"
               onClick={() => dismissToast(item.id)}
               aria-label="Tutup notifikasi"
-              className="text-stone-400 hover:text-stone-700 p-1 shrink-0"
+              className="text-stone-500 hover:text-stone-700 p-1 shrink-0"
             >
               <i className="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
             </button>

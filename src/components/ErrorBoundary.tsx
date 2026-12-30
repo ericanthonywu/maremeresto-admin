@@ -113,7 +113,7 @@ export class ErrorBoundary extends React.Component<
     }
 
     return (
-      <div className="min-h-screen bg-[#f5f3ef] flex items-center justify-center px-4 py-12">
+      <div className="min-h-dvh bg-[#f5f3ef] flex items-center justify-center px-4 py-12">
         <div className="bg-white rounded-3xl p-8 text-center border border-stone-200 shadow-sm max-w-md w-full space-y-5">
           <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-2xl mx-auto">
             <i
@@ -136,7 +136,7 @@ export class ErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.handleReload}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors"
           >
             <i className="fa-solid fa-rotate-right text-xs" aria-hidden="true" />
             <span>Muat Ulang Halaman</span>

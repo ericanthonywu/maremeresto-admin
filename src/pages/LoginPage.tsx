@@ -46,7 +46,7 @@ export const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-950 via-stone-900 to-stone-950 flex items-center justify-center p-4">
+    <div className="min-h-dvh bg-gradient-to-br from-stone-950 via-stone-900 to-stone-950 flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-8 animate-fade-in">
         <div className="text-center space-y-3">
           <div
@@ -82,7 +82,7 @@ export const LoginPage: React.FC = () => {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="username atau nama@cafeolga.id"
-                className="w-full pl-9 pr-4 py-2.5 bg-stone-800 border border-stone-700 rounded-xl text-xs text-white placeholder-stone-500 focus:outline-none focus:border-brand-500"
+                className="w-full pl-9 pr-4 py-2.5 bg-stone-800 border border-stone-700 rounded-xl text-base sm:text-sm text-white placeholder-stone-500 focus:outline-none focus:border-brand-500"
               />
             </div>
           </div>
@@ -104,7 +104,7 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password akun Anda"
-                className="w-full pl-9 pr-10 py-2.5 bg-stone-800 border border-stone-700 rounded-xl text-xs text-white placeholder-stone-500 focus:outline-none focus:border-brand-500"
+                className="w-full pl-9 pr-10 py-2.5 bg-stone-800 border border-stone-700 rounded-xl text-base sm:text-sm text-white placeholder-stone-500 focus:outline-none focus:border-brand-500"
               />
               <button
                 type="button"
@@ -130,7 +130,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm"
+            className="w-full py-3.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-2xl shadow-lg transition-colors flex items-center justify-center gap-2 text-sm"
           >
             {isLoading ? (
               <i className="fa-solid fa-circle-notch fa-spin text-base" aria-hidden="true"></i>

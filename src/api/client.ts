@@ -117,7 +117,6 @@ export function formatRupiah(value: number): string {
 }
 
 export const adminApi = {
-  // ---- Auth -------------------------------------------------------------
   login: async (identifier: string, password: string): Promise<{ token: string; user: User }> => {
     const res = await api.post('/auth/admin-login', { identifier, password })
     const data = res.data.data
@@ -161,7 +160,6 @@ export const adminApi = {
     localStorage.removeItem(TOKEN_KEY)
   },
 
-  // ---- Branches ---------------------------------------------------------
   getBranches: async (): Promise<Branch[]> => {
     const res = await api.get('/branches')
     return res.data.data ?? []
@@ -188,7 +186,6 @@ export const adminApi = {
     return res.data.data ?? []
   },
 
-  // ---- Orders -----------------------------------------------------------
   getOrders: async (params?: {
     status?: string
     order_type?: string
@@ -274,7 +271,6 @@ export const adminApi = {
     return res.data.data
   },
 
-  // ---- Menu -------------------------------------------------------------
   getCategories: async (): Promise<Category[]> => {
     const res = await api.get('/categories')
     return res.data.data ?? []
@@ -348,7 +344,6 @@ export const adminApi = {
     return res.data.data.url
   },
 
-  // ---- Settings ---------------------------------------------------------
   getSettings: async (branchId: string): Promise<BranchSettings> => {
     const res = await api.get('/admin/settings', { params: { branch_id: branchId } })
     return res.data.data
@@ -359,7 +354,6 @@ export const adminApi = {
     return res.data.data
   },
 
-  // ---- Dashboard --------------------------------------------------------
   getBranchDashboard: async (
     branchId: string,
     period: DashboardPeriod = 'today',
@@ -388,7 +382,6 @@ export const adminApi = {
     return res.data.data
   },
 
-  // ---- Feedback & AI Analytics ------------------------------------------
   getFeedback: async (params?: {
     branch_id?: string
     rating?: number

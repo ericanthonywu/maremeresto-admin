@@ -185,7 +185,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-stone-400 hover:text-stone-600 shrink-0 text-xs underline"
+              className="text-stone-500 hover:text-stone-600 shrink-0 text-xs underline"
             >
               Tutup
             </button>
@@ -204,7 +204,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
             <button
               type="button"
               onClick={() => setSuccess(null)}
-              className="text-stone-400 hover:text-stone-600 shrink-0 text-xs underline"
+              className="text-stone-500 hover:text-stone-600 shrink-0 text-xs underline"
             >
               Tutup
             </button>
@@ -217,7 +217,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
             <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500">
               Daftar Cabang ({credentialsList.length})
             </h3>
-            <span className="text-[11px] text-stone-400">Pilih cabang untuk mengatur akun</span>
+            <span className="text-[11px] text-stone-500">Pilih cabang untuk mengatur akun</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -232,7 +232,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
                     setSuccess(null)
                     setError(null)
                   }}
-                  className={`text-left p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between gap-3 ${
+                  className={`text-left p-4 rounded-2xl border transition-colors duration-200 flex flex-col justify-between gap-3 ${
                     isSelected
                       ? 'bg-amber-500/10 border-amber-500 ring-2 ring-amber-500/20 shadow-sm'
                       : 'bg-stone-50/70 border-stone-200 hover:bg-stone-100 hover:border-stone-300'
@@ -248,7 +248,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-stone-600 font-mono">
-                      <i className="fa-solid fa-at text-[10px] text-stone-400" aria-hidden="true"></i>
+                      <i className="fa-solid fa-at text-[10px] text-stone-500" aria-hidden="true"></i>
                       <span className="font-bold text-stone-800 truncate">
                         {branch.username || '(belum diatur)'}
                       </span>
@@ -269,7 +269,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
                       ></i>
                       {branch.has_password ? 'Password Terpasang' : 'Perlu Password'}
                     </span>
-                    <span className="text-stone-400 font-sans">
+                    <span className="text-stone-500 font-sans">
                       {isSelected ? 'Sedang diedit' : 'Klik edit'}
                     </span>
                   </div>
@@ -288,7 +288,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
         >
           <div className="border-b border-stone-100 pb-4 flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 block">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 block">
                 Form Edit Akun Cabang
               </span>
               <h3 className="font-serif text-base font-bold text-stone-900">
@@ -317,22 +317,23 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
               </label>
               <div className="relative">
                 <i
-                  className="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+                  className="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
                   aria-hidden="true"
                 ></i>
                 <input
                   id="branch-username"
                   type="text"
                   required
+                  autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="misal: admin.kerten"
-                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono text-stone-900 placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
                 />
               </div>
-              <p className="text-[11px] text-stone-400 mt-1">
+              <p className="text-[11px] text-stone-500 mt-1">
                 Huruf kecil, angka, titik, strip, atau garis bawah. Minimal 3 karakter.
               </p>
             </div>
@@ -344,7 +345,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
               </label>
               <div className="relative">
                 <i
-                  className="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+                  className="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
                   aria-hidden="true"
                 ></i>
                 <input
@@ -353,10 +354,10 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="misal: Admin Kerten"
-                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-900 placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
                 />
               </div>
-              <p className="text-[11px] text-stone-400 mt-1">Nama staf yang tampil di navbar outlet.</p>
+              <p className="text-[11px] text-stone-500 mt-1">Nama staf yang tampil di navbar outlet.</p>
             </div>
 
             {/* New Password */}
@@ -366,7 +367,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
               </label>
               <div className="relative">
                 <i
-                  className="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+                  className="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
                   aria-hidden="true"
                 ></i>
                 <input
@@ -380,18 +381,18 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
                       ? 'Kosongkan jika tidak ingin mengubah password'
                       : 'Tetapkan password baru (min. 8 karakter)'
                   }
-                  className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+                  className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-900 placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-600 text-xs p-1"
                 >
                   <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
                 </button>
               </div>
-              <p className="text-[11px] text-stone-400 mt-1">
+              <p className="text-[11px] text-stone-500 mt-1">
                 {selectedBranch.has_password
                   ? 'Biarkan kosong jika hanya ingin mengubah username.'
                   : 'Wajib diisi agar staf cabang dapat login.'}
@@ -405,7 +406,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
               </label>
               <div className="relative">
                 <i
-                  className="fa-solid fa-check-double absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+                  className="fa-solid fa-check-double absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
                   aria-hidden="true"
                 ></i>
                 <input
@@ -416,14 +417,14 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi password baru"
-                  className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white disabled:opacity-50 transition-colors"
+                  className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-900 placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white disabled:opacity-50 transition-colors"
                 />
                 <button
                   type="button"
                   disabled={!password}
                   onClick={() => setShowConfirm((v) => !v)}
                   aria-label={showConfirm ? 'Sembunyikan password' : 'Tampilkan password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs p-1 disabled:opacity-50"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-600 text-xs p-1 disabled:opacity-50"
                 >
                   <i className={`fa-solid ${showConfirm ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
                 </button>
@@ -440,19 +441,20 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
               </label>
               <div className="relative">
                 <i
-                  className="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+                  className="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
                   aria-hidden="true"
                 ></i>
                 <input
                   id="branch-email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="misal: admin.kerten@cafeolga.id"
-                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-900 placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
                 />
               </div>
-              <p className="text-[11px] text-stone-400 mt-1">Bisa juga dipakai untuk alternatif login.</p>
+              <p className="text-[11px] text-stone-500 mt-1">Bisa juga dipakai untuk alternatif login.</p>
             </div>
 
             {/* Phone (Optional) */}
@@ -462,23 +464,25 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
               </label>
               <div className="relative">
                 <i
-                  className="fa-solid fa-phone absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+                  className="fa-solid fa-phone absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
                   aria-hidden="true"
                 ></i>
                 <input
                   id="branch-phone"
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="0812..."
-                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-900 placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
                 />
               </div>
             </div>
           </div>
 
           <div className="pt-3 border-t border-stone-100 flex items-center justify-between flex-wrap gap-3">
-            <div className="text-[11px] text-stone-400">
+            <div className="text-[11px] text-stone-500">
               {selectedBranch.updated_at ? (
                 <span>
                   Terakhir diperbarui:{' '}
@@ -499,7 +503,7 @@ export const BranchCredentialsSection: React.FC<BranchCredentialsSectionProps> =
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 sm:flex-initial px-6 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-xl shadow-md shadow-brand-900/20 transition-all flex items-center justify-center gap-2 text-xs"
+                className="flex-1 sm:flex-initial px-6 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-xl shadow-md shadow-brand-900/20 transition-colors flex items-center justify-center gap-2 text-xs"
               >
                 <i
                   className={`fa-solid ${saving ? 'fa-circle-notch fa-spin' : 'fa-floppy-disk'}`}

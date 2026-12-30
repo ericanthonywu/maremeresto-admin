@@ -57,7 +57,7 @@ export const NewOrderToasts: React.FC = () => {
                 <span className="block text-[11px] text-stone-600 truncate">
                   {notice.customerName} · {formatRupiah(notice.grandTotal)}
                 </span>
-                <span className="block text-[10px] text-stone-400 mt-0.5">
+                <span className="block text-[10px] text-stone-500 mt-0.5">
                   {notice.orderType === 'delivery'
                     ? 'Diantar'
                     : notice.orderType === 'pickup'
@@ -78,7 +78,7 @@ export const NewOrderToasts: React.FC = () => {
             <button
               onClick={() => dismiss(notice.id)}
               aria-label="Tutup notifikasi"
-              className="text-stone-400 hover:text-stone-700 p-1 shrink-0"
+              className="text-stone-500 hover:text-stone-700 p-1 shrink-0"
             >
               <i className="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
             </button>

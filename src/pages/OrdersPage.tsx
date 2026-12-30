@@ -409,7 +409,7 @@ ${destAddr}`
               </button>
             )}
           </div>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-stone-500 tabular-nums">
             {total} pesanan
             {TIME_FILTERS.find((t) => t.id === timeFilter)?.label
               ? ` · ${TIME_FILTERS.find((t) => t.id === timeFilter)?.label}`
@@ -453,7 +453,7 @@ ${destAddr}`
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-100">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
             <span className="text-[11px] font-bold text-stone-500 mr-1 flex items-center gap-1 shrink-0">
-              <i className="fa-regular fa-calendar text-stone-400" aria-hidden="true"></i>
+              <i className="fa-regular fa-calendar text-stone-500" aria-hidden="true"></i>
               Waktu:
             </span>
             {TIME_FILTERS.map((tf) => (
@@ -461,7 +461,7 @@ ${destAddr}`
                 key={tf.id}
                 onClick={() => handleTimeFilterChange(tf.id)}
                 aria-pressed={timeFilter === tf.id}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
                   timeFilter === tf.id
                     ? 'bg-stone-900 text-white shadow-sm'
                     : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/60'
@@ -479,16 +479,16 @@ ${destAddr}`
                 value={customDateFrom}
                 onChange={(e) => setCustomDateFrom(e.target.value)}
                 aria-label="Dari tanggal"
-                className="px-2.5 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+                className="px-2.5 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-brand-500"
               />
-              <span className="text-stone-400 font-bold">s/d</span>
+              <span className="text-stone-500 font-bold">s/d</span>
               <input
                 type="date"
                 value={customDateTo}
                 min={customDateFrom}
                 onChange={(e) => setCustomDateTo(e.target.value)}
                 aria-label="Sampai tanggal"
-                className="px-2.5 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+                className="px-2.5 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-brand-500"
               />
             </div>
           )}
@@ -501,7 +501,7 @@ ${destAddr}`
                 key={st.id}
                 onClick={() => handleFilterChange(st.id)}
                 aria-pressed={statusFilter === st.id}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                   statusFilter === st.id
                     ? 'bg-brand-600 text-white shadow-sm'
                     : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/60'
@@ -509,7 +509,7 @@ ${destAddr}`
               >
                 <span>{st.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
+                  className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono tabular-nums ${
                     statusFilter === st.id ? 'bg-white/20 text-white' : 'bg-stone-200/70 text-stone-700'
                   }`}
                 >
@@ -530,7 +530,7 @@ ${destAddr}`
                     key={st.id}
                     onClick={() => handleFilterChange(st.id)}
                     aria-pressed={statusFilter === st.id}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                       statusFilter === st.id
                         ? 'bg-amber-600 text-white shadow-sm'
                         : 'bg-amber-50/70 text-amber-800 hover:bg-amber-100 border border-amber-200/70'
@@ -538,7 +538,7 @@ ${destAddr}`
                   >
                     <span>{st.label}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
+                      className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono tabular-nums ${
                         statusFilter === st.id ? 'bg-white/20 text-white' : 'bg-amber-200/70 text-amber-900'
                       }`}
                     >
@@ -556,7 +556,7 @@ ${destAddr}`
               onClick={() => handleFilterChange(CANCELLED_STATUS_FILTER.id)}
               aria-pressed={statusFilter === CANCELLED_STATUS_FILTER.id}
               title="Pesanan dibatalkan dipisahkan dari tab Semua"
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 statusFilter === CANCELLED_STATUS_FILTER.id
                   ? 'bg-stone-700 text-white shadow-sm'
                   : 'bg-stone-100/80 text-stone-500 hover:bg-stone-200/70 border border-dashed border-stone-300'
@@ -572,16 +572,18 @@ ${destAddr}`
               Cari pesanan
             </label>
             <i
-              className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+              className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
               aria-hidden="true"
             ></i>
             <input
               id="order-search"
               type="search"
+              inputMode="search"
+              autoComplete="off"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari nomor pesanan, nama, atau WhatsApp..."
-              className="w-full pl-9 pr-8 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:border-brand-500 focus:bg-white transition-all"
+              className="w-full pl-9 pr-8 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
             />
             {searchInput && (
               <button
@@ -589,7 +591,7 @@ ${destAddr}`
                   setSearchInput('')
                   setSearchQuery('')
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-700 text-xs"
                 aria-label="Hapus pencarian"
               >
                 <i className="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -601,7 +603,7 @@ ${destAddr}`
         {/* Order type filter bar */}
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-2 border-t border-stone-100">
           <span className="text-[11px] font-bold text-stone-500 mr-1 flex items-center gap-1 shrink-0">
-            <i className="fa-solid fa-bag-shopping text-stone-400" aria-hidden="true"></i>
+            <i className="fa-solid fa-bag-shopping text-stone-500" aria-hidden="true"></i>
             Tipe:
           </span>
           {ORDER_TYPE_FILTERS.map((ot) => (
@@ -609,7 +611,7 @@ ${destAddr}`
               key={ot.id}
               onClick={() => handleOrderTypeFilterChange(ot.id)}
               aria-pressed={orderTypeFilter === ot.id}
-              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
                 orderTypeFilter === ot.id
                   ? 'bg-violet-600 text-white shadow-sm'
                   : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/60'
@@ -623,7 +625,7 @@ ${destAddr}`
 
       {statusFilter === 'cancelled' && (
         <div className="px-4 py-2.5 bg-stone-100 border border-stone-200 rounded-2xl text-xs text-stone-600 flex items-center gap-2">
-          <i className="fa-solid fa-circle-info text-stone-400" aria-hidden="true"></i>
+          <i className="fa-solid fa-circle-info text-stone-500" aria-hidden="true"></i>
           <span>Pesanan yang dibatalkan dipisahkan dari tab Semua agar daftar pesanan utama tetap bersih dari pembatalan iseng.</span>
         </div>
       )}

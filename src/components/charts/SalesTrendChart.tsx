@@ -253,10 +253,10 @@ export const SalesTrendChart: React.FC<SalesTrendChartProps> = ({
 
   if (!hasActivity) {
     return (
-      <div className="h-64 flex flex-col items-center justify-center text-stone-400 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
+      <div className="h-64 flex flex-col items-center justify-center text-stone-500 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
         <i className="fa-solid fa-chart-column text-2xl mb-2 opacity-40" aria-hidden="true"></i>
         <p className="font-semibold text-stone-500">Belum ada transaksi lunas pada periode ini</p>
-        <p className="text-[11px] text-stone-400 mt-0.5">Grafik akan muncul otomatis saat pesanan masuk</p>
+        <p className="text-[11px] text-stone-500 mt-0.5">Grafik akan muncul otomatis saat pesanan masuk</p>
       </div>
     )
   }

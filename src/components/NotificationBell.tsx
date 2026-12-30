@@ -96,7 +96,7 @@ export const NotificationBell: React.FC = () => {
 
           <div className="max-h-64 overflow-y-auto">
             {notices.length === 0 ? (
-              <p className="p-4 text-[11px] text-stone-400 text-center">
+              <p className="p-4 text-[11px] text-stone-500 text-center">
                 {unreadCount > 0
                   ? `${unreadCount} pesanan menunggu. Buka halaman Pesanan untuk menanganinya.`
                   : 'Belum ada notifikasi baru.'}
@@ -116,7 +116,7 @@ export const NotificationBell: React.FC = () => {
                       <span className="text-[11px] text-stone-600 block truncate">
                         {n.customerName} · {formatRupiah(n.grandTotal)}
                       </span>
-                      <span className="text-[10px] text-stone-400 block">
+                      <span className="text-[10px] text-stone-500 block">
                         {n.orderType === 'pickup'
                           ? 'Ambil di cabang'
                           : n.orderType === 'scheduled' && n.scheduledAt
@@ -148,7 +148,7 @@ export const NotificationBell: React.FC = () => {
             >
               <span className="flex items-center gap-2">
                 <i
-                  className={`fa-solid ${soundEnabled ? 'fa-volume-high text-emerald-600' : 'fa-volume-xmark text-stone-400'}`}
+                  className={`fa-solid ${soundEnabled ? 'fa-volume-high text-emerald-600' : 'fa-volume-xmark text-stone-500'}`}
                   aria-hidden="true"
                 ></i>
                 Suara notifikasi

@@ -133,7 +133,7 @@ export const FeedbackPage: React.FC = () => {
                 setAiCustomResult(null)
               }}
               aria-label="Pilih cabang untuk difilter"
-              className="px-3.5 py-2 text-xs font-semibold bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-brand-500 text-stone-700"
+              className="px-3.5 py-2 text-base sm:text-sm font-semibold bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-brand-500 text-stone-700"
             >
               <option value="">Semua Outlet (Network-wide)</option>
               {branches.map((b) => (
@@ -150,7 +150,7 @@ export const FeedbackPage: React.FC = () => {
               void refetchAnalytics()
               void refetchList()
             }}
-            className="px-3.5 py-2 text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2 text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl transition-colors flex items-center gap-1.5"
             title="Segarkan Data"
           >
             <i className="fa-solid fa-arrows-rotate text-[11px]" aria-hidden="true" />
@@ -161,7 +161,7 @@ export const FeedbackPage: React.FC = () => {
             type="button"
             onClick={handleGenerateAI}
             disabled={isGeneratingAI}
-            className="px-4 py-2 text-xs font-bold bg-gradient-to-r from-brand-600 to-amber-600 hover:from-brand-700 hover:to-amber-700 text-white rounded-xl shadow-sm transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50"
+            className="px-4 py-2 text-xs font-bold bg-gradient-to-r from-brand-600 to-amber-600 hover:from-brand-700 hover:to-amber-700 text-white rounded-xl shadow-sm transition-colors flex items-center gap-2 active:scale-95 disabled:opacity-50"
           >
             {isGeneratingAI ? (
               <>
@@ -191,14 +191,14 @@ export const FeedbackPage: React.FC = () => {
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-serif font-extrabold text-3xl text-stone-900">
+            <span className="font-serif font-extrabold text-3xl text-stone-900 tabular-nums">
               {analytics?.avg_overall_rating ? analytics.avg_overall_rating.toFixed(1) : '—'}
             </span>
-            <span className="text-xs font-semibold text-stone-400">/ 5.0</span>
+            <span className="text-xs font-semibold text-stone-500">/ 5.0</span>
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
             <span>Total Ulasan</span>
-            <span className="font-bold text-stone-800 font-mono">
+            <span className="font-bold text-stone-800 font-mono tabular-nums">
               {analytics?.total_reviews ?? 0} ulasan
             </span>
           </div>
@@ -215,10 +215,10 @@ export const FeedbackPage: React.FC = () => {
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-serif font-extrabold text-3xl text-stone-900">
+            <span className="font-serif font-extrabold text-3xl text-stone-900 tabular-nums">
               {analytics?.avg_resto_rating ? analytics.avg_resto_rating.toFixed(1) : '—'}
             </span>
-            <span className="text-xs font-semibold text-stone-400">/ 5.0</span>
+            <span className="text-xs font-semibold text-stone-500">/ 5.0</span>
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
             <span>Kualitas Makanan</span>
@@ -239,10 +239,10 @@ export const FeedbackPage: React.FC = () => {
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-serif font-extrabold text-3xl text-stone-900">
+            <span className="font-serif font-extrabold text-3xl text-stone-900 tabular-nums">
               {analytics?.avg_app_rating ? analytics.avg_app_rating.toFixed(1) : '—'}
             </span>
-            <span className="text-xs font-semibold text-stone-400">/ 5.0</span>
+            <span className="text-xs font-semibold text-stone-500">/ 5.0</span>
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
             <span>Aplikasi & Bayar</span>
@@ -263,14 +263,22 @@ export const FeedbackPage: React.FC = () => {
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-serif font-extrabold text-3xl text-stone-900">
+            <span className="font-serif font-extrabold text-3xl text-stone-900 tabular-nums">
               {analytics?.satisfaction_rate ? `${analytics.satisfaction_rate}%` : '—'}
             </span>
-            <span className="text-xs font-semibold text-emerald-600">Puas (★ 4-5)</span>
+            <span className="text-xs font-semibold text-emerald-600 inline-flex items-center gap-1">
+              <span>Puas (</span>
+              <i className="fa-solid fa-star text-amber-500 text-[10px]" aria-hidden="true" />
+              <span>4-5)</span>
+            </span>
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
-            <span>Evaluasi (★ 1-3)</span>
-            <span className="font-bold text-stone-700 font-mono">
+            <span className="inline-flex items-center gap-1">
+              <span>Evaluasi (</span>
+              <i className="fa-solid fa-star text-amber-500 text-[10px]" aria-hidden="true" />
+              <span>1-3)</span>
+            </span>
+            <span className="font-bold text-stone-700 font-mono tabular-nums">
               {analytics?.constructive_count ?? 0} ulasan
             </span>
           </div>
@@ -300,7 +308,7 @@ export const FeedbackPage: React.FC = () => {
                     Google Gemini
                   </span>
                 </div>
-                <p className="text-xs text-stone-400 mt-0.5">
+                <p className="text-xs text-stone-300 mt-0.5">
                   Sintesis otomatis ulasan pelanggan dan rekomendasi perbaikan instan untuk dapur & resto.
                 </p>
               </div>
@@ -310,7 +318,7 @@ export const FeedbackPage: React.FC = () => {
               type="button"
               onClick={handleGenerateAI}
               disabled={isGeneratingAI}
-              className="px-3.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold transition-all flex items-center gap-2 self-start sm:self-auto border border-stone-700"
+              className="px-3.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold transition-colors flex items-center gap-2 self-start sm:self-auto border border-stone-700"
             >
               <i className={`fa-solid fa-arrows-rotate ${isGeneratingAI ? 'fa-spin' : ''}`} aria-hidden="true" />
               <span>Analisis Ulang</span>
@@ -337,7 +345,7 @@ export const FeedbackPage: React.FC = () => {
               <p className="text-red-300">
                 {aiError || aiCustomResult?.error || 'GEMINI_API_KEY belum disetel pada backend .env.'}
               </p>
-              <p className="text-[11px] text-stone-400 mt-1">
+              <p className="text-[11px] text-stone-300 mt-1">
                 Dapatkan API Key gratis di <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline font-semibold">Google AI Studio</a>, lalu tambahkan <code className="bg-black/50 px-1 py-0.5 rounded text-amber-300">GEMINI_API_KEY=AIzaSy...</code> di file .env server.
               </p>
             </div>
@@ -385,7 +393,7 @@ export const FeedbackPage: React.FC = () => {
               {/* Detail Summary */}
               {aiCustomResult.detail_summary && (
                 <div className="bg-stone-900/60 p-4 rounded-2xl border border-stone-800 space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-stone-400 flex items-center gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-stone-300 flex items-center gap-2">
                     <i className="fa-solid fa-list-check text-xs" aria-hidden="true" />
                     Detail Analisis Kategori
                   </h3>
@@ -425,13 +433,13 @@ export const FeedbackPage: React.FC = () => {
                 </div>
                 <div className="flex-1 bg-stone-100 rounded-full h-3 overflow-hidden">
                   <div
-                    className="bg-amber-400 h-full rounded-full transition-all duration-500 group-hover:bg-amber-500"
+                    className="bg-amber-400 h-full rounded-full transition-colors duration-500 group-hover:bg-amber-500"
                     style={{ width: `${Math.max(row.percentage, 0)}%` }}
                   />
                 </div>
                 <div className="w-16 text-right shrink-0 text-xs font-mono">
                   <span className="font-bold text-stone-800">{row.count}</span>
-                  <span className="text-stone-400 text-[10px] ml-1">({row.percentage}%)</span>
+                  <span className="text-stone-500 text-[10px] ml-1">({row.percentage}%)</span>
                 </div>
               </button>
             ))}
@@ -458,7 +466,7 @@ export const FeedbackPage: React.FC = () => {
                       aria-hidden="true"
                     />
                     <span>{tag.tag}</span>
-                    <span className="font-mono text-[9px] font-bold opacity-75">({tag.count})</span>
+                    <span className="font-mono text-[10px] font-bold opacity-75">({tag.count})</span>
                   </span>
                 ))}
               </div>
@@ -502,7 +510,7 @@ export const FeedbackPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-stone-400 py-6 text-center">Belum ada ulasan per menu.</p>
+            <p className="text-xs text-stone-500 py-6 text-center">Belum ada ulasan per menu.</p>
           )}
         </div>
 
@@ -603,18 +611,20 @@ export const FeedbackPage: React.FC = () => {
             {/* Search Input */}
             <div className="relative">
               <i
-                className="fa-solid fa-magnifying-glass text-xs text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="fa-solid fa-magnifying-glass text-xs text-stone-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
-                type="text"
+                type="search"
+                inputMode="search"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value)
                   setPage(1)
                 }}
                 placeholder="Cari order, nama, ulasan..."
-                className="pl-8 pr-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-brand-500 text-stone-800 w-48 sm:w-56"
+                className="pl-8 pr-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-200 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500 text-stone-800 w-48 sm:w-56"
               />
             </div>
 
@@ -626,7 +636,7 @@ export const FeedbackPage: React.FC = () => {
                 setPage(1)
               }}
               aria-label="Filter berdasarkan rating bintang"
-              className="px-3 py-2 text-xs font-semibold bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-brand-500 text-stone-700"
+              className="px-3 py-2 text-base sm:text-sm font-semibold bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-brand-500 text-stone-700"
             >
               <option value="">Semua Rating</option>
               <option value="5">Bintang 5 ⭐⭐⭐⭐⭐</option>
@@ -655,12 +665,12 @@ export const FeedbackPage: React.FC = () => {
 
         {/* Table / List */}
         {listLoading ? (
-          <div className="py-16 text-center text-stone-400 space-y-2">
+          <div className="py-16 text-center text-stone-500 space-y-2">
             <i className="fa-solid fa-circle-notch fa-spin text-2xl text-brand-600" aria-hidden="true" />
             <p className="text-xs">Memuat daftar ulasan...</p>
           </div>
         ) : !feedbackList || feedbackList.items.length === 0 ? (
-          <div className="py-16 text-center text-stone-400 space-y-2">
+          <div className="py-16 text-center text-stone-500 space-y-2">
             <i className="fa-solid fa-inbox text-3xl text-stone-300" aria-hidden="true" />
             <p className="text-xs font-medium">Belum ada ulasan yang sesuai filter saat ini.</p>
           </div>
@@ -685,7 +695,7 @@ export const FeedbackPage: React.FC = () => {
                     {/* Waktu & Order */}
                     <td className="py-3.5 px-3">
                       <div className="font-mono font-bold text-stone-900">{fb.order_number}</div>
-                      <div className="text-[11px] text-stone-400">
+                      <div className="text-[11px] text-stone-500">
                         {new Date(fb.created_at).toLocaleDateString('id-ID', {
                           day: 'numeric',
                           month: 'short',
@@ -748,13 +758,13 @@ export const FeedbackPage: React.FC = () => {
                             </div>
                           ))}
                           {fb.items_feedback.length > 2 && (
-                            <span className="text-[10px] text-stone-400 block font-medium">
+                            <span className="text-[10px] text-stone-500 block font-medium">
                               +{fb.items_feedback.length - 2} menu lainnya
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-stone-400">—</span>
+                        <span className="text-[11px] text-stone-500">—</span>
                       )}
                     </td>
 
@@ -775,7 +785,7 @@ export const FeedbackPage: React.FC = () => {
                           )}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-stone-400">—</span>
+                        <span className="text-[11px] text-stone-500">—</span>
                       )}
                     </td>
 
@@ -786,7 +796,7 @@ export const FeedbackPage: React.FC = () => {
                           &ldquo;{fb.comment}&rdquo;
                         </p>
                       ) : (
-                        <span className="text-stone-400">—</span>
+                        <span className="text-stone-500">—</span>
                       )}
                     </td>
 
@@ -862,7 +872,7 @@ export const FeedbackPage: React.FC = () => {
                     {detailItem.branch_name}
                   </span>
                 </div>
-                <p className="text-xs text-stone-400 mt-0.5">
+                <p className="text-xs text-stone-500 mt-0.5">
                   Diberikan pada {new Date(detailItem.created_at).toLocaleString('id-ID')}
                 </p>
               </div>
@@ -880,7 +890,7 @@ export const FeedbackPage: React.FC = () => {
             {/* Customer Info */}
             <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase text-stone-400 block">Pemesan</span>
+                <span className="text-[10px] font-bold uppercase text-stone-500 block">Pemesan</span>
                 <span className="font-bold text-xs text-stone-900">{detailItem.customer_name}</span>
               </div>
               <a
@@ -911,7 +921,7 @@ export const FeedbackPage: React.FC = () => {
                   &ldquo;{detailItem.resto_reason}&rdquo;
                 </p>
               ) : (
-                <p className="text-[11px] text-stone-400 pl-5">Tidak ada catatan alasan khusus.</p>
+                <p className="text-[11px] text-stone-500 pl-5">Tidak ada catatan alasan khusus.</p>
               )}
             </div>
 
@@ -961,7 +971,7 @@ export const FeedbackPage: React.FC = () => {
                     &ldquo;{detailItem.app_reason}&rdquo;
                   </p>
                 ) : (
-                  <p className="text-[11px] text-stone-400 pl-5">Tidak ada catatan alasan khusus.</p>
+                  <p className="text-[11px] text-stone-500 pl-5">Tidak ada catatan alasan khusus.</p>
                 )}
               </div>
             )}

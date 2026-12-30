@@ -114,7 +114,7 @@ export const OrderTypeDonutChart: React.FC<OrderTypeDonutChartProps> = ({
   return (
     <div className="space-y-4">
       {totalOrders === 0 ? (
-        <div className="h-44 flex flex-col items-center justify-center text-stone-400 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
+        <div className="h-44 flex flex-col items-center justify-center text-stone-500 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
           <i className="fa-solid fa-chart-pie text-2xl mb-2 opacity-40" aria-hidden="true"></i>
           <span>Belum ada pesanan pada periode ini</span>
         </div>
@@ -131,8 +131,8 @@ export const OrderTypeDonutChart: React.FC<OrderTypeDonutChartProps> = ({
                     <span className="font-semibold text-stone-700 truncate">{r.label}</span>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="font-mono font-bold text-stone-900">{r.orders}</span>
-                    <span className="text-[10px] text-stone-400 font-mono ml-1">({share.toFixed(0)}%)</span>
+                    <span className="font-mono tabular-nums font-bold text-stone-900">{r.orders}</span>
+                    <span className="text-[10px] text-stone-500 font-mono tabular-nums ml-1">({share.toFixed(0)}%)</span>
                     <div className="text-[10px] text-stone-500 font-mono">{formatRupiah(r.revenue)}</div>
                   </div>
                 </div>

@@ -205,7 +205,7 @@ export const SettingsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => handleTabChange('outlet')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shrink-0 ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-colors shrink-0 ${
             activeTab === 'outlet'
               ? 'bg-brand-600 text-white shadow-sm shadow-brand-900/20'
               : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
@@ -219,7 +219,7 @@ export const SettingsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleTabChange('branch_accounts')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-colors shrink-0 ${
               activeTab === 'branch_accounts'
                 ? 'bg-brand-600 text-white shadow-sm shadow-brand-900/20'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
@@ -228,7 +228,7 @@ export const SettingsPage: React.FC = () => {
             <i className="fa-solid fa-key" aria-hidden="true"></i>
             <span>Kredensial Cabang</span>
             <span
-              className={`text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-md ${
+              className={`text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-md ${
                 activeTab === 'branch_accounts'
                   ? 'bg-brand-800 text-brand-100'
                   : 'bg-amber-100 text-amber-800'
@@ -242,7 +242,7 @@ export const SettingsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => handleTabChange('security')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shrink-0 ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-colors shrink-0 ${
             activeTab === 'security'
               ? 'bg-brand-600 text-white shadow-sm shadow-brand-900/20'
               : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/60'
@@ -345,7 +345,7 @@ export const SettingsPage: React.FC = () => {
           onClick={handleToggleOpen}
           disabled={togglingOpen}
           aria-pressed={branchOpen}
-          className={`px-5 py-2.5 rounded-2xl text-xs font-bold shadow-sm transition-all disabled:opacity-50 shrink-0 flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-2xl text-xs font-bold shadow-sm transition-colors disabled:opacity-50 shrink-0 flex items-center gap-2 ${
             branchOpen
               ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-900/20'
               : 'bg-red-600 hover:bg-red-700 text-white shadow-red-900/20'
@@ -382,7 +382,7 @@ export const SettingsPage: React.FC = () => {
                 type="time"
                 value={settings.operating_hours[bucket]?.open ?? ''}
                 onChange={(e) => updateHours(bucket, 'open', e.target.value)}
-                className="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-brand-500"
               />
             </div>
             <div>
@@ -394,7 +394,7 @@ export const SettingsPage: React.FC = () => {
                 type="time"
                 value={settings.operating_hours[bucket]?.close ?? ''}
                 onChange={(e) => updateHours(bucket, 'close', e.target.value)}
-                className="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-brand-500"
               />
             </div>
           </div>
@@ -413,7 +413,7 @@ export const SettingsPage: React.FC = () => {
               Biaya layanan
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">Rp</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500">Rp</span>
               <input
                 id="service-fee"
                 type="number"
@@ -421,7 +421,7 @@ export const SettingsPage: React.FC = () => {
                 step={500}
                 value={settings.service_fee}
                 onChange={(e) => updateField('service_fee', Number(e.target.value))}
-                className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+                className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-brand-500"
               />
             </div>
           </div>
@@ -431,7 +431,7 @@ export const SettingsPage: React.FC = () => {
               Minimum order
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">Rp</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500">Rp</span>
               <input
                 id="min-order"
                 type="number"
@@ -439,10 +439,10 @@ export const SettingsPage: React.FC = () => {
                 step={1000}
                 value={settings.min_order_amount}
                 onChange={(e) => updateField('min_order_amount', Number(e.target.value))}
-                className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+                className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono tabular-nums focus:outline-none focus:border-brand-500"
               />
             </div>
-            <p className="text-[10px] text-stone-400 mt-1">0 = tanpa minimum</p>
+            <p className="text-[10px] text-stone-500 mt-1">0 = tanpa minimum</p>
           </div>
 
         </div>
@@ -459,7 +459,7 @@ export const SettingsPage: React.FC = () => {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex-1 py-3.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 text-xs"
+          className="flex-1 py-3.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-2xl shadow-md transition-colors flex items-center justify-center gap-2 text-xs"
         >
           <i
             className={`fa-solid ${saving ? 'fa-circle-notch fa-spin' : 'fa-floppy-disk'}`}
@@ -470,7 +470,7 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {isOwner && (
-        <p className="text-[11px] text-stone-400 text-center">
+        <p className="text-[11px] text-stone-500 text-center">
           Anda mengubah pengaturan untuk <strong>{activeBranch?.name}</strong>. Ganti outlet di
           sidebar untuk mengatur cabang lain.
         </p>

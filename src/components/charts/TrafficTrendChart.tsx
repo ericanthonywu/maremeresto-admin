@@ -225,7 +225,7 @@ export const TrafficTrendChart: React.FC<TrafficTrendChartProps> = ({ data, load
 
   if (!hasAny) {
     return (
-      <div className="h-40 flex flex-col items-center justify-center text-stone-400 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
+      <div className="h-40 flex flex-col items-center justify-center text-stone-500 text-xs rounded-2xl border border-dashed border-stone-200 bg-stone-50/50">
         <i className="fa-solid fa-signal text-xl mb-1.5 opacity-40" aria-hidden="true"></i>
         <span>Belum ada data kunjungan harian pada rentang ini</span>
       </div>

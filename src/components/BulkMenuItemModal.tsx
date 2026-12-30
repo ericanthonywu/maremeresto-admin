@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { adminApi, errorMessage } from '../api/client'
+import { useModalA11y } from '../hooks/useModalA11y'
 import type { Category, MenuItem, MenuItemInput } from '../types'
 
 interface BulkMenuItemModalProps {
@@ -30,6 +31,15 @@ export const BulkMenuItemModal: React.FC<BulkMenuItemModalProps> = ({
   const [rows, setRows] = useState<BulkRow[]>(() => [row(categories), row(categories), row(categories)])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+
+  useModalA11y({
+    isOpen,
+    onClose: saving ? undefined : onClose,
+    containerRef: dialogRef,
+    closeOnEscape: !saving,
+    lockScroll: true,
+  })
 
   useEffect(() => {
     if (!isOpen) return
@@ -88,39 +98,41 @@ export const BulkMenuItemModal: React.FC<BulkMenuItemModalProps> = ({
       role="presentation"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="bulk-menu-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl"
+        className="w-full max-w-5xl max-h-[90dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl outline-none"
       >
         <div className="sticky top-0 z-10 bg-white border-b border-stone-200 px-5 sm:px-6 py-4 flex items-start justify-between gap-3">
           <div>
             <h2 id="bulk-menu-title" className="font-serif text-lg font-bold text-stone-900">Tambah menu bulk</h2>
             <p className="text-[11px] text-stone-500 mt-1">Masukkan beberapa menu sekaligus untuk outlet ini.</p>
           </div>
-          <button type="button" onClick={onClose} disabled={saving} aria-label="Tutup" className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 disabled:opacity-50">
+          <button type="button" onClick={onClose} disabled={saving} aria-label="Tutup" className="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center shrink-0 transition-colors disabled:opacity-50">
             <i className="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
 
         <form onSubmit={submit} className="p-5 sm:p-6 space-y-4">
-          <div className="hidden sm:grid grid-cols-[minmax(9rem,1fr)_minmax(11rem,1.3fr)_minmax(10rem,1.4fr)_7rem_4rem_2.5rem] gap-2 px-1 text-[10px] uppercase font-bold tracking-wider text-stone-400">
+          <div className="hidden sm:grid grid-cols-[minmax(9rem,1fr)_minmax(11rem,1.3fr)_minmax(10rem,1.4fr)_7rem_4rem_2.5rem] gap-2 px-1 text-[10px] uppercase font-bold tracking-wider text-stone-500">
             <span>Kategori</span><span>Nama</span><span>Deskripsi</span><span>Harga</span><span>Aktif</span><span></span>
           </div>
 
           <div className="space-y-2">
             {rows.map((entry, index) => (
               <div key={index} className="grid grid-cols-1 sm:grid-cols-[minmax(9rem,1fr)_minmax(11rem,1.3fr)_minmax(10rem,1.4fr)_7rem_4rem_2.5rem] gap-2 rounded-2xl bg-stone-50 border border-stone-200 p-3 sm:p-0 sm:bg-transparent sm:border-0">
-                <select aria-label={`Kategori menu ${index + 1}`} value={entry.category_id} onChange={(event) => update(index, 'category_id', event.target.value)} className="px-3 py-2 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500">
+                <select aria-label={`Kategori menu ${index + 1}`} value={entry.category_id} onChange={(event) => update(index, 'category_id', event.target.value)} className="px-3 py-2 text-base sm:text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500">
                   <option value="">Pilih kategori</option>
                   {categories.map((category) => <option key={category.id} value={category.id}>{category.emoji} {category.name}</option>)}
                 </select>
-                <input aria-label={`Nama menu ${index + 1}`} value={entry.name} onChange={(event) => update(index, 'name', event.target.value)} placeholder="Nama menu" maxLength={100} className="px-3 py-2 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500" />
-                <input aria-label={`Deskripsi menu ${index + 1}`} value={entry.description} onChange={(event) => update(index, 'description', event.target.value)} placeholder="Deskripsi (opsional)" maxLength={500} className="px-3 py-2 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500" />
-                <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-stone-400">Rp</span><input aria-label={`Harga menu ${index + 1}`} value={entry.price || ''} onChange={(event) => update(index, 'price', Number(event.target.value))} type="number" min={1000} max={10000000} step={500} className="w-full pl-9 pr-2 py-2 text-xs bg-white border border-stone-300 rounded-xl font-mono focus:outline-none focus:border-brand-500" /></div>
+                <input aria-label={`Nama menu ${index + 1}`} value={entry.name} onChange={(event) => update(index, 'name', event.target.value)} placeholder="Nama menu" maxLength={100} className="px-3 py-2 text-base sm:text-sm bg-white border border-stone-300 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500" />
+                <input aria-label={`Deskripsi menu ${index + 1}`} value={entry.description} onChange={(event) => update(index, 'description', event.target.value)} placeholder="Deskripsi (opsional)" maxLength={500} className="px-3 py-2 text-base sm:text-sm bg-white border border-stone-300 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500" />
+                <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-stone-500">Rp</span><input aria-label={`Harga menu ${index + 1}`} value={entry.price || ''} onChange={(event) => update(index, 'price', Number(event.target.value))} type="number" inputMode="numeric" min={1000} max={10000000} step={500} className="w-full pl-9 pr-2 py-2 text-base sm:text-sm bg-white border border-stone-300 rounded-xl font-mono tabular-nums focus:outline-none focus:border-brand-500" /></div>
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 cursor-pointer px-1"><input checked={entry.is_available} onChange={(event) => update(index, 'is_available', event.target.checked)} type="checkbox" className="rounded text-brand-600" /> Aktif</label>
-                <button type="button" aria-label={`Hapus baris ${index + 1}`} disabled={rows.length <= 1} onClick={() => setRows((current) => current.filter((_, i) => i !== index))} className="w-9 h-9 justify-self-end sm:justify-self-auto rounded-xl text-stone-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"><i className="fa-solid fa-trash" aria-hidden="true"></i></button>
+                <button type="button" aria-label={`Hapus baris ${index + 1}`} disabled={rows.length <= 1} onClick={() => setRows((current) => current.filter((_, i) => i !== index))} className="w-9 h-9 justify-self-end sm:justify-self-auto rounded-xl text-stone-500 hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-30"><i className="fa-solid fa-trash" aria-hidden="true"></i></button>
               </div>
             ))}
           </div>

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { adminApi, errorMessage, formatRupiah } from '../api/client'
+import { useModalA11y } from '../hooks/useModalA11y'
 import type { Order } from '../types'
 
 interface RefundOrderModalProps {
@@ -14,6 +15,15 @@ export const RefundOrderModal: React.FC<RefundOrderModalProps> = ({ order, onClo
   const [reason, setReason] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+
+  useModalA11y({
+    isOpen: Boolean(order),
+    onClose: saving ? undefined : onClose,
+    containerRef: dialogRef,
+    closeOnEscape: !saving,
+    lockScroll: true,
+  })
 
   const remaining = order ? order.grand_total - (order.payment?.refund_amount ?? 0) : 0
 
@@ -24,15 +34,6 @@ export const RefundOrderModal: React.FC<RefundOrderModalProps> = ({ order, onClo
     setReason('')
     setError(null)
   }, [order])
-
-  useEffect(() => {
-    if (!order) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [order, saving, onClose])
 
   if (!order) return null
 
@@ -77,24 +78,26 @@ export const RefundOrderModal: React.FC<RefundOrderModalProps> = ({ order, onClo
       role="presentation"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="refund-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 space-y-5 max-h-[92vh] overflow-y-auto"
+        className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 space-y-5 max-h-[90dvh] overflow-y-auto outline-none"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 id="refund-modal-title" className="font-serif font-bold text-lg text-stone-900">
               Refund Pesanan
             </h3>
-            <p className="text-[11px] text-stone-500 font-mono">{order.order_number}</p>
+            <p className="text-[11px] text-stone-500 font-mono tabular-nums">{order.order_number}</p>
           </div>
           <button
             onClick={onClose}
             disabled={saving}
             aria-label="Tutup"
-            className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center disabled:opacity-50 shrink-0"
+            className="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition-colors disabled:opacity-50 shrink-0"
           >
             <i className="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
@@ -147,13 +150,14 @@ export const RefundOrderModal: React.FC<RefundOrderModalProps> = ({ order, onClo
             {isPartial && (
               <input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={remaining}
                 step={1}
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
                 placeholder={`Maks ${remaining}`}
-                className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl font-mono focus:outline-none focus:border-brand-500 focus:bg-white"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl font-mono tabular-nums placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white"
               />
             )}
           </div>
@@ -170,7 +174,7 @@ export const RefundOrderModal: React.FC<RefundOrderModalProps> = ({ order, onClo
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Contoh: pesanan salah, komplain pelanggan, item tidak tersedia, dll."
-              className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500 focus:bg-white resize-none"
+              className="w-full px-3 py-2 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500 focus:bg-white resize-none"
             />
           </div>
 

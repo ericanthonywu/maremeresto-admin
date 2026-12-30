@@ -259,7 +259,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       toggle = !toggle
       document.title = toggle
-        ? `🔔 ADA PESANAN BARU! (${orderNumber})`
+        ? `ADA PESANAN BARU! (${orderNumber})`
         : `(${unreadCount + 1}) ${BASE_TITLE}`
     }, 1000)
   }, [unreadCount, stopFlashing])

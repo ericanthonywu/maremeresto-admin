@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { adminApi, errorMessage } from '../api/client'
+import { useModalA11y } from '../hooks/useModalA11y'
 import type { Category, MenuItem } from '../types'
 
 interface CategoryManagementModalProps {
@@ -63,7 +64,7 @@ const CategoryRow: React.FC<CategoryRowProps> = ({
       onDragLeave={onDragLeave}
       onDrop={(e) => canReorder && onDrop(e, cat.id)}
       onDragEnd={onDragEnd}
-      className={`p-3 flex items-center justify-between gap-3 transition-all select-none ${
+      className={`p-3 flex items-center justify-between gap-3 transition-colors select-none ${
         isCurrentlyEditing
           ? 'bg-brand-50/50'
           : isDragOver
@@ -102,7 +103,7 @@ const CategoryRow: React.FC<CategoryRowProps> = ({
             onClick={() => onMoveByStep(cat.id, -1)}
             title="Geser naik"
             aria-label={`Geser naik ${cat.name}`}
-            className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-stone-500 hover:text-stone-700 rounded-lg hover:bg-stone-100 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
           >
             <i className="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
           </button>
@@ -112,7 +113,7 @@ const CategoryRow: React.FC<CategoryRowProps> = ({
             onClick={() => onMoveByStep(cat.id, 1)}
             title="Geser turun"
             aria-label={`Geser turun ${cat.name}`}
-            className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-stone-500 hover:text-stone-700 rounded-lg hover:bg-stone-100 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
           >
             <i className="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
           </button>
@@ -122,7 +123,7 @@ const CategoryRow: React.FC<CategoryRowProps> = ({
           type="button"
           onClick={() => onEdit(cat)}
           title={`Ubah kategori ${cat.name}`}
-          className="p-1.5 text-stone-400 hover:text-brand-600 rounded-lg hover:bg-stone-100 transition-colors"
+          className="p-1.5 text-stone-500 hover:text-brand-600 rounded-lg hover:bg-stone-100 transition-colors"
         >
           <i className="fa-solid fa-pen text-xs" aria-hidden="true"></i>
         </button>
@@ -135,7 +136,7 @@ const CategoryRow: React.FC<CategoryRowProps> = ({
               ? `Tidak dapat dihapus: digunakan oleh ${itemCount} menu`
               : `Hapus kategori ${cat.name}`
           }
-          className="p-1.5 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 text-stone-500 hover:text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
           {isBusy ? (
             <i className="fa-solid fa-circle-notch fa-spin text-xs" aria-hidden="true"></i>
@@ -169,6 +170,21 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const isBusyAction = saving || reordering || Boolean(deletingId)
+
+  useModalA11y({
+    isOpen,
+    onClose: isBusyAction
+      ? undefined
+      : () => {
+          resetForm()
+          onClose()
+        },
+    containerRef: dialogRef,
+    closeOnEscape: !isBusyAction,
+    lockScroll: true,
+  })
 
   useEffect(() => {
     setOrderedCategories([...categories].sort((a, b) => a.sort_order - b.sort_order))
@@ -357,12 +373,24 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="category-modal-title"
+      role="presentation"
+      onClick={() => {
+        if (!isBusyAction) {
+          resetForm()
+          onClose()
+        }
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-fade-in"
     >
-      <div className="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="category-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl max-w-xl w-full max-h-[90dvh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden outline-none"
+      >
         {/* Modal Header */}
         <div className="p-5 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
           <div>
@@ -379,8 +407,9 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
               resetForm()
               onClose()
             }}
+            disabled={isBusyAction}
             aria-label="Tutup modal"
-            className="p-2 text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-200/50 transition-colors"
+            className="w-10 h-10 flex items-center justify-center shrink-0 text-stone-500 hover:text-stone-700 rounded-full hover:bg-stone-200/50 transition-colors disabled:opacity-50"
           >
             <i className="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
           </button>
@@ -454,7 +483,7 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="contoh: Dimsum & Kudapan"
-                    className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2 text-base sm:text-sm bg-white border border-stone-300 rounded-xl placeholder-stone-500 focus:outline-none focus:border-brand-500"
                   />
                 </div>
               </div>
@@ -468,7 +497,7 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
                       key={em}
                       type="button"
                       onClick={() => setEmoji(em)}
-                      className={`w-7 h-7 text-sm rounded-lg flex items-center justify-center transition-all ${
+                      className={`w-7 h-7 text-sm rounded-lg flex items-center justify-center transition-colors ${
                         emoji === em
                           ? 'bg-brand-100 border border-brand-400 scale-110'
                           : 'bg-white border border-stone-200 hover:bg-stone-100'
@@ -492,7 +521,7 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {saving && <i className="fa-solid fa-circle-notch fa-spin text-xs" aria-hidden="true"></i>}
                   <span>{editingCat ? 'Simpan Perubahan' : 'Tambah Kategori'}</span>
@@ -507,7 +536,7 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
               <button
                 type="button"
                 onClick={startAdd}
-                className="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all"
+                className="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition-colors"
               >
                 <i className="fa-solid fa-plus text-xs" aria-hidden="true"></i>
                 <span>Tambah Kategori Baru</span>
@@ -521,7 +550,7 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
               <h3 className="text-xs font-bold text-stone-700 uppercase tracking-wider">
                 Daftar Kategori
               </h3>
-              <span className="text-[11px] text-stone-400 flex items-center gap-1.5">
+              <span className="text-[11px] text-stone-500 flex items-center gap-1.5">
                 {reordering ? (
                   <>
                     <i className="fa-solid fa-circle-notch fa-spin text-brand-600" aria-hidden="true"></i>
@@ -537,7 +566,7 @@ export const CategoryManagementModal: React.FC<CategoryManagementModalProps> = (
             </div>
 
             {orderedCategories.length === 0 ? (
-              <p className="text-xs text-stone-400 italic py-4 text-center">
+              <p className="text-xs text-stone-500 italic py-4 text-center">
                 Belum ada kategori. Silakan tambahkan kategori baru.
               </p>
             ) : (

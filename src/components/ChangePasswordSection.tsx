@@ -87,7 +87,7 @@ export const ChangePasswordSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setError(null)}
-            className="text-stone-400 hover:text-stone-600 shrink-0 text-xs underline"
+            className="text-stone-500 hover:text-stone-600 shrink-0 text-xs underline"
           >
             Tutup
           </button>
@@ -106,7 +106,7 @@ export const ChangePasswordSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setSuccess(null)}
-            className="text-stone-400 hover:text-stone-600 shrink-0 text-xs underline"
+            className="text-stone-500 hover:text-stone-600 shrink-0 text-xs underline"
           >
             Tutup
           </button>
@@ -120,7 +120,7 @@ export const ChangePasswordSection: React.FC = () => {
           </label>
           <div className="relative">
             <i
-              className="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+              className="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
               aria-hidden="true"
             ></i>
             <input
@@ -131,13 +131,13 @@ export const ChangePasswordSection: React.FC = () => {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Masukkan password saat ini"
-              className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+              className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowCurrent((v) => !v)}
               aria-label={showCurrent ? 'Sembunyikan password' : 'Tampilkan password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs p-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-600 text-xs p-1"
             >
               <i className={`fa-solid ${showCurrent ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
             </button>
@@ -150,7 +150,7 @@ export const ChangePasswordSection: React.FC = () => {
           </label>
           <div className="relative">
             <i
-              className="fa-solid fa-shield-halved absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+              className="fa-solid fa-shield-halved absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
               aria-hidden="true"
             ></i>
             <input
@@ -161,18 +161,18 @@ export const ChangePasswordSection: React.FC = () => {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+              className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowNew((v) => !v)}
               aria-label={showNew ? 'Sembunyikan password' : 'Tampilkan password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs p-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-600 text-xs p-1"
             >
               <i className={`fa-solid ${showNew ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
             </button>
           </div>
-          <p className="text-[11px] text-stone-400 mt-1">
+          <p className="text-[11px] text-stone-500 mt-1">
             Gunakan kombinasi huruf, angka, atau simbol agar lebih aman.
           </p>
         </div>
@@ -183,7 +183,7 @@ export const ChangePasswordSection: React.FC = () => {
           </label>
           <div className="relative">
             <i
-              className="fa-solid fa-check-double absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+              className="fa-solid fa-check-double absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
               aria-hidden="true"
             ></i>
             <input
@@ -194,13 +194,13 @@ export const ChangePasswordSection: React.FC = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Ulangi password baru"
-              className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
+              className="w-full pl-9 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowConfirm((v) => !v)}
               aria-label={showConfirm ? 'Sembunyikan password' : 'Tampilkan password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs p-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-600 text-xs p-1"
             >
               <i className={`fa-solid ${showConfirm ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
             </button>
@@ -214,7 +214,7 @@ export const ChangePasswordSection: React.FC = () => {
           <button
             type="submit"
             disabled={saving}
-            className="w-full sm:w-auto px-6 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-xl shadow-md shadow-brand-900/20 transition-all flex items-center justify-center gap-2 text-xs"
+            className="w-full sm:w-auto px-6 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-xl shadow-md shadow-brand-900/20 transition-colors flex items-center justify-center gap-2 text-xs"
           >
             <i
               className={`fa-solid ${saving ? 'fa-circle-notch fa-spin' : 'fa-floppy-disk'}`}

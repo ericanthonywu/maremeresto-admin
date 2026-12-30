@@ -183,9 +183,10 @@ export const BranchProfileForm: React.FC<Props> = ({
         <input
           id="branch-name"
           type="text"
+          autoComplete="organization"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-brand-500"
+          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-semibold focus:outline-none focus:border-brand-500"
         />
       </div>
 
@@ -196,12 +197,14 @@ export const BranchProfileForm: React.FC<Props> = ({
         <input
           id="branch-whatsapp"
           type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           value={whatsappNumber}
           onChange={(event) => onWhatsappChange(event.target.value)}
           placeholder="081234567890"
-          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono focus:outline-none focus:border-brand-500"
         />
-        <p className="text-[10px] text-stone-400 mt-1">Nomor ini tampil sebagai tombol WhatsApp admin untuk pelanggan.</p>
+        <p className="text-[10px] text-stone-500 mt-1">Nomor ini tampil sebagai tombol WhatsApp admin untuk pelanggan.</p>
       </div>
 
       <div className="space-y-2">
@@ -211,17 +214,18 @@ export const BranchProfileForm: React.FC<Props> = ({
         <textarea
           id="branch-address"
           rows={2}
+          autoComplete="street-address"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:border-brand-500"
+          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm focus:outline-none focus:border-brand-500"
         ></textarea>
-        <p className="text-[10px] text-stone-400 font-mono">
+        <p className="text-[10px] text-stone-500 font-mono">
           {coords.lat.toFixed(6)}, {coords.lon.toFixed(6)}
         </p>
 
         <div className="relative">
           <i
-            className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"
+            className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 text-xs"
             aria-hidden="true"
           ></i>
           <input
@@ -230,7 +234,7 @@ export const BranchProfileForm: React.FC<Props> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari alamat baru untuk memperbarui koordinat..."
             autoComplete="off"
-            className="w-full pl-9 pr-9 py-2.5 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500 focus:bg-white transition-all"
+            className="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-brand-500 focus:bg-white transition-colors"
           />
           {searching && (
             <i
@@ -254,7 +258,7 @@ export const BranchProfileForm: React.FC<Props> = ({
                   <i className="fa-solid fa-map-pin text-brand-600 text-xs mt-0.5 shrink-0" aria-hidden="true"></i>
                   <span className="min-w-0">
                     <span className="block font-semibold">{result.label}</span>
-                    <span className="block text-[10px] text-stone-400 truncate">{result.full_address}</span>
+                    <span className="block text-[10px] text-stone-500 truncate">{result.full_address}</span>
                   </span>
                 </button>
               </li>
@@ -274,7 +278,7 @@ export const BranchProfileForm: React.FC<Props> = ({
           value={description}
           onChange={(event) => onDescriptionChange(event.target.value)}
           placeholder="Contoh: Kedai kopi dan makanan di Solo."
-          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:border-brand-500"
+          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm placeholder-stone-500 focus:outline-none focus:border-brand-500"
         ></textarea>
       </div>
 
@@ -289,15 +293,15 @@ export const BranchProfileForm: React.FC<Props> = ({
           value={halalCertificateId}
           onChange={(event) => onHalalCertificateIdChange(event.target.value)}
           placeholder="Contoh: ID3211000XXXXX"
-          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"
+          className="w-full px-4 py-2 bg-stone-50 border border-stone-300 rounded-xl text-base sm:text-sm font-mono placeholder-stone-500 focus:outline-none focus:border-brand-500"
         />
-        <p className="text-[10px] text-stone-400 mt-1">Ditampilkan bersama logo halal pada halaman pelanggan.</p>
+        <p className="text-[10px] text-stone-500 mt-1">Ditampilkan bersama logo halal pada halaman pelanggan.</p>
       </div>
 
       <button
         onClick={handleSave}
         disabled={saving || outletDetailsSaving}
-        className="w-full py-3 bg-stone-900 hover:bg-black disabled:opacity-40 text-white font-bold rounded-2xl text-xs shadow-md flex items-center justify-center gap-2 transition-all"
+        className="w-full py-3 bg-stone-900 hover:bg-black disabled:opacity-40 text-white font-bold rounded-2xl text-xs shadow-md flex items-center justify-center gap-2 transition-colors"
       >
         <i className={`fa-solid ${saving || outletDetailsSaving ? 'fa-circle-notch fa-spin' : 'fa-floppy-disk'}`} aria-hidden="true"></i>
         <span>{saving || outletDetailsSaving ? 'Menyimpan...' : 'Simpan profil outlet'}</span>

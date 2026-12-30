@@ -427,7 +427,7 @@ export const AdminWebSocketProvider: React.FC<{ children: React.ReactNode }> = (
             </span>
             <button
               onClick={() => window.location.reload()}
-              className="px-3 py-1 bg-white text-red-700 font-extrabold rounded-lg hover:bg-stone-100 active:scale-95 transition-all text-xs shrink-0 shadow"
+              className="px-3 py-1 bg-white text-red-700 font-extrabold rounded-lg hover:bg-stone-100 active:scale-95 transition-colors transition-transform text-xs shrink-0 shadow"
             >
               <i className="fa-solid fa-arrows-rotate mr-1" aria-hidden="true"></i> Muat ulang
             </button>

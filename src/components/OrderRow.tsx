@@ -245,14 +245,14 @@ export const OrderRow: React.FC<OrderRowProps> = ({
               : 'hover:bg-stone-50/50'
         } ${isBusy ? 'opacity-60' : ''}`}
       >
-        <td className="px-4 py-3 font-mono font-bold text-stone-900 whitespace-nowrap">
+        <td className="px-4 py-3 font-mono tabular-nums font-bold text-stone-900 whitespace-nowrap">
           <button
             onClick={onToggleExpand}
             className="flex items-center gap-1.5 hover:text-brand-600"
             aria-expanded={isExpanded}
           >
             <i
-              className={`fa-solid fa-chevron-${isExpanded ? 'down' : 'right'} text-[9px] text-stone-400`}
+              className={`fa-solid fa-chevron-${isExpanded ? 'down' : 'right'} text-[9px] text-stone-500`}
               aria-hidden="true"
             ></i>
             {order.order_number}
@@ -274,7 +274,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             title="Hubungi lewat WhatsApp"
-            className="text-stone-400 font-mono text-[10px] hover:text-emerald-600 inline-flex items-center gap-1"
+            className="text-stone-500 font-mono text-[10px] hover:text-emerald-600 inline-flex items-center gap-1"
           >
             <i className="fa-brands fa-whatsapp text-emerald-600" aria-hidden="true"></i>
             {order.customer_phone}
@@ -328,11 +328,11 @@ export const OrderRow: React.FC<OrderRowProps> = ({
           )}
         </td>
 
-        <td className="px-4 py-3 text-right font-bold text-stone-900 font-mono whitespace-nowrap">
+        <td className="px-4 py-3 text-right font-bold text-stone-900 font-mono tabular-nums whitespace-nowrap">
           {formatRupiah(order.grand_total)}
           {order.payment && (
             <span
-              className={`block text-[9px] font-extrabold uppercase ${
+              className={`block text-[10px] font-extrabold uppercase ${
                 order.payment.status === 'settlement' ? 'text-emerald-600' : 'text-amber-600'
               }`}
             >
@@ -349,12 +349,12 @@ export const OrderRow: React.FC<OrderRowProps> = ({
           </span>
         </td>
 
-        <td className="px-4 py-3 font-mono whitespace-nowrap">
+        <td className="px-4 py-3 font-mono tabular-nums whitespace-nowrap">
           <span className="block text-stone-700 font-semibold">
             {formatOrderDateTime(effectiveOrderTime(order))}
           </span>
           {order.order_type === 'scheduled' && order.scheduled_at && (
-            <span className="block text-[10px] text-stone-400">
+            <span className="block text-[10px] text-stone-500">
               Dipesan: {formatOrderDateTime(order.created_at)}
             </span>
           )}
@@ -368,9 +368,14 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                   onClick={() => onDispatchCourier(order, defaultCourier)}
                   disabled={isBusy}
                   title={`Panggil kurir ${order.courier_name || (defaultCourier === 'grab' ? 'GrabExpress Instant' : 'GoSend Instant')} lewat Biteship`}
-                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-[10px] font-bold shadow-sm transition-all active:scale-95 whitespace-nowrap"
+                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-[10px] font-bold shadow-sm transition-colors active:scale-95 whitespace-nowrap"
                 >
-                  {isBusy ? '...' : `${order.biteship_order_id ? '🛵 Panggil Ulang' : '🛵 Panggil'} ${defaultCourier === 'grab' ? 'Grab' : 'GoSend'}`}
+                  {isBusy ? '...' : (
+                    <span className="inline-flex items-center gap-1">
+                      <i className="fa-solid fa-motorcycle" aria-hidden="true" />
+                      <span>{`${order.biteship_order_id ? 'Panggil Ulang' : 'Panggil'} ${defaultCourier === 'grab' ? 'Grab' : 'GoSend'}`}</span>
+                    </span>
+                  )}
                 </button>
               ) : order.biteship_tracking_url ? (
                 <a
@@ -388,7 +393,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                 onClick={() => onAdvanceStatus(order)}
                 disabled={isBusy}
                 title={order.order_type === 'pickup' ? 'Tandai pesanan sudah diambil pelanggan' : 'Tandai pesanan sudah diserahkan ke kurir'}
-                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-[10px] font-bold shadow-sm transition-all active:scale-95 whitespace-nowrap"
+                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-[10px] font-bold shadow-sm transition-colors active:scale-95 whitespace-nowrap"
               >
                 {isBusy ? '...' : nextActionLabelFor(order, next, biteshipEnabled)}
               </button>
@@ -398,7 +403,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
               <button
                 onClick={() => onReject(order)}
                 disabled={isBusy}
-                className="px-2.5 py-1 bg-red-100 hover:bg-red-200 disabled:opacity-50 text-red-700 rounded-lg text-[10px] font-bold transition-all"
+                className="px-2.5 py-1 bg-red-100 hover:bg-red-200 disabled:opacity-50 text-red-700 rounded-lg text-[10px] font-bold transition-colors"
               >
                 Tolak
               </button>
@@ -409,7 +414,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                 onClick={() => onRefund(order)}
                 disabled={isBusy}
                 title="Refund pesanan lewat Midtrans"
-                className="px-2.5 py-1 bg-purple-100 hover:bg-purple-200 disabled:opacity-50 text-purple-700 rounded-lg text-[10px] font-bold transition-all"
+                className="px-2.5 py-1 bg-purple-100 hover:bg-purple-200 disabled:opacity-50 text-purple-700 rounded-lg text-[10px] font-bold transition-colors"
               >
                 Refund
               </button>
@@ -431,7 +436,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                   order.items.map((it) => (
                     <div key={it.id} className="text-stone-700">
                       <span className="font-semibold">{it.quantity}×</span> {it.item_name}
-                      <span className="text-stone-400 font-mono ml-1">
+                      <span className="text-stone-500 font-mono ml-1">
                         {formatRupiah(it.line_total)}
                       </span>
                       {it.notes && (
@@ -442,7 +447,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                     </div>
                   ))
                 ) : (
-                  <p className="text-stone-400">Tidak ada item</p>
+                  <p className="text-stone-500">Tidak ada item</p>
                 )}
               </div>
 
@@ -476,7 +481,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                   <div className="space-y-2">
                     <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3 space-y-2">
                     <div>
-                      <span className="block text-[10px] uppercase font-bold text-stone-400 tracking-wider">
+                      <span className="block text-[10px] uppercase font-bold text-stone-500 tracking-wider">
                         Alamat Pengiriman (Titik Antar)
                       </span>
                       <p className="text-stone-800 text-xs font-semibold leading-relaxed mt-0.5">
@@ -496,14 +501,15 @@ export const OrderRow: React.FC<OrderRowProps> = ({
 
                     {order.delivery_lat != null && order.delivery_lon != null && (
                       <div className="pt-1 flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] font-mono bg-stone-200/80 text-stone-700 px-2 py-0.5 rounded-md">
-                          📍 {order.delivery_lat.toFixed(6)}, {order.delivery_lon.toFixed(6)}
+                        <span className="text-[10px] font-mono tabular-nums bg-stone-200/80 text-stone-700 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                          <i className="fa-solid fa-location-dot" aria-hidden="true" />
+                          <span>{order.delivery_lat.toFixed(6)}, {order.delivery_lon.toFixed(6)}</span>
                         </span>
                         <a
                           href={`https://www.google.com/maps?q=${order.delivery_lat},${order.delivery_lon}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors active:scale-95"
                           title="Buka titik koordinat pelanggan langsung di Google Maps"
                         >
                           <i className="fa-solid fa-map-location-dot" aria-hidden="true" />
@@ -583,7 +589,8 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                               defaultCourier === 'gojek' ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-300' : 'bg-emerald-600/80 hover:bg-emerald-700'
                             }`}
                           >
-                            🛵 Panggil GoSend Instant
+                            <i className="fa-solid fa-motorcycle mr-1" aria-hidden="true" />
+                            Panggil GoSend Instant
                           </button>
                           <button
                             type="button"
@@ -593,7 +600,8 @@ export const OrderRow: React.FC<OrderRowProps> = ({
                               defaultCourier === 'grab' ? 'bg-green-700 hover:bg-green-800 ring-2 ring-green-300' : 'bg-green-700/80 hover:bg-green-800'
                             }`}
                           >
-                            🛵 Panggil GrabExpress Instant
+                            <i className="fa-solid fa-motorcycle mr-1" aria-hidden="true" />
+                            Panggil GrabExpress Instant
                           </button>
                         </>
                       )}
